@@ -51,6 +51,12 @@ def rijksmonumenten():
     return dict(uit)
 
 
+def kamers_toelichting():
+    """Per kamer een zin voor als er geen monument is (model/kamers_toelichting.csv)."""
+    return {r["kamer"]: {"tekst": r["tekst"], "bron": r["bron_naam"], "url": r["bron_url"]}
+            for r in lees_als_bestaat(os.path.join(HIER, "model", "kamers_toelichting.csv"), delimiter=";")}
+
+
 def brieven(sid):
     """Documenten in het VOC-archief die de scheepsnaam noemen (fetch_brieven.py)."""
     pad = os.path.join(HIER, "data", "brieven", sid + ".json")
@@ -100,10 +106,13 @@ def lading_bgb():
     return zeker, mogelijk
 
 
-def opvarenden(reizen):
-    """Wie er op de laatste uitreis aan boord ging (fetch_opvarenden.py), samengevat."""
+def opvarenden(reizen, zinkjaar):
+    """Wie er op de laatste uitreis aan boord ging (fetch_opvarenden.py), samengevat.
+
+    Alleen als het schip binnen drie jaar na die uitreis verging: daarna is de bemanning gewisseld.
+    """
     heen = [r for r in reizen if r["heen"] and (r.get("vertrek") or "0")[:4] >= "1699"]
-    if not heen:
+    if not heen or not zinkjaar or zinkjaar - int(heen[-1]["vertrek"][:4]) > 3:
         return None
     pad = os.path.join(HIER, "data", "opvarenden", heen[-1]["nr"] + ".json")
     if not os.path.exists(pad):
@@ -138,6 +147,10 @@ def streken_bij(punten, koloniaal):
     return uit
 
 
+# Links uit de bronnen die niet meer bestaan (gevonden met controleer.py).
+DODE_LINKS = {"https://glavimans.files.wordpress.com/2014/07/glavimans6.pdf"}
+
+
 def onderzoek_en_cho():
     """Per MaSS-id: onderzoek aan dierlijke en plantaardige resten, en de registratie in de CHO-data."""
     docs = {}
@@ -159,7 +172,7 @@ def onderzoek_en_cho():
             "jaar": eerste(d, "publicatiejaar"), "tekst": tekst_uit_html(eerste(d, "omschrijving"), 300),
             "soorten": soorten[:14], "aantal": len(soorten),
             "gebruik": sorted(x.replace("_", " en ") for x in d.get("gebruiksplantCategorie") or []),
-            "rapport": eerste(d, "rapportUrl")})
+            "rapport": "" if eerste(d, "rapportUrl") in DODE_LINKS else eerste(d, "rapportUrl")})
     for r in lees_als_bestaat(os.path.join(HIER, "model", "wrakken_cho.csv"), delimiter=";"):
         if not telt_mee(r):
             continue
@@ -202,7 +215,9 @@ def batavialand():
                 elif d.get("beeld") and "creativecommons" in (d.get("rechten") or ""):
                     uit[mid]["fotos"].append({"beeld": d["beeld"].replace("width=1000&height=1000", "width=480&height=480"),
                                               "tekst": "; ".join(d.get("beschrijving") or [])[:140],
-                                              "datum": (d.get("datering") or [""])[0], "uri": d.get("uri", "")})
+                                              "datum": (d.get("datering") or [""])[0],
+                                              # het adres uit de bron (resource/document/...) geeft een 404
+                                              "uri": "https://data.collectienederland.nl/detail/foldout/void_edmrecord/" + d["id"]})
     return uit
 
 
@@ -408,7 +423,7 @@ def main():
                         "url": r["url"]} for r in rz],
             "trajecten": trajecten, "lijnen": lijnen,
             "brieven": brieven(sid), "opvarenden": opvarenden([{"nr": r["voyNumberDAS"], "heen": r["heenreis"] == "1",
-                                                              "vertrek": r["voyDepartureEDTF"]} for r in rz]),
+                                                              "vertrek": r["voyDepartureEDTF"]} for r in rz], jaar(m.get("lastyear"))),
             "lading": lading.get(sid, []), "lading_mogelijk": lading_mogelijk.get(sid, 0),
             "streken": streken_bij([(t["naar"]["lat"], t["naar"]["lon"]) for t in trajecten
                                     if t["naar"] and t["naar"]["lat"] is not None] + ([wrak] if wrak else []), koloniaal),
@@ -472,6 +487,7 @@ def main():
     wrakken.sort(key=lambda w: (w["jaar"] or 0, w["naam"]))
 
     uit = {"schepen": schepen, "overig": overig, "wrakken": wrakken, "rijksmonumenten": rijksmonumenten(),
+           "kamers": kamers_toelichting(),
            "koloniaal": {k: {"aantal": len(v["objecten"]),
                              "objecten": list({o["beeld"] or o["uri"]: o for o in sorted(v["objecten"], key=lambda o: not o["beeld"])}.values())[:4]}
                          for k, v in koloniaal.items()},

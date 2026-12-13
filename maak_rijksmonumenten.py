@@ -26,7 +26,7 @@ KEUZE = [
     ("Hoorn", "22533", "Oost-Indische pakhuizen", "omschrijving: deel van de O.I.Pakhuizen, schoorsteenmantel met initialen van de O.I.C."),
     ("Enkhuizen", "15235", "Peperhuis, pakhuizen van de VOC", "omschrijving: pakhuizen van de Oost-Indische Compagnie"),
     ("Delft", "11981", "Oost-Indisch Huis", "omschrijving: voormalig Oost-Indisch Huis"),
-    ("Delft", "32873", "Depot van de VOC in Delfshaven", "met de hand: Delfshaven was de haven van de kamer Delft"),
+    ("Delft", "32873", "Depot van de VOC in Delfshaven", "Stadsarchief Rotterdam: het zeemagazijn in Delfshaven is gebouwd in opdracht van de kamer Delft"),
     ("Zeeland", "29283", "Woning van de opper-equipagemeester", "omschrijving noemt de Oost-Indische Compagnie; Middelburg"),
     ("Zeeland", "28675", "Kloveniersdoelen", "omschrijving: in 1787-1788 afgestaan aan de V.O.C.; Middelburg"),
 ]
