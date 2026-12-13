@@ -1,0 +1,21 @@
+﻿bron;uri;locatienaam;plaats;complextype;jaren;waarnemingsnummer;mass_uri;mass_naam;methode;afstand_km;zekerheid;beoordeling
+BoneInfo;https://linkeddata.cultureelerfgoed.nl/archeozoologie/id/boneinfo/cluster/1489;Aanloop Molengat;Texel, Noordzee;Scheepvaart;0-0;46456;https://mass.cultureelerfgoed.nl/id/163;Aanloop Molengat;naam;;middel;
+BoneInfo;https://linkeddata.cultureelerfgoed.nl/archeozoologie/id/boneinfo/cluster/2177;Brugzand Noord;Waddenzee;Scheepvaart;1650-1743;47656;https://mass.cultureelerfgoed.nl/id/575;Burgzand Noord 2 (BZN 2);code;0.7;hoog;
+BoneInfo;https://linkeddata.cultureelerfgoed.nl/archeozoologie/id/boneinfo/cluster/2178;Kavel M11 'Biddinghuizer Colfschip';Biddinghuizen;Scheepvaart;1500-1600;32694;https://mass.cultureelerfgoed.nl/id/4081;OM11;kavel+afstand;0.0;hoog;
+BoneInfo;https://linkeddata.cultureelerfgoed.nl/archeozoologie/id/boneinfo/cluster/577;SCHEURRAK SO1;Waddenzee;Scheepvaart;1580-1589;12082;https://mass.cultureelerfgoed.nl/id/90;Scheurrak SO1;code;2.9;hoog;
+BoneInfo;https://linkeddata.cultureelerfgoed.nl/archeozoologie/id/boneinfo/cluster/779;SCHEURRAK SO1;Waddenzee;Scheepvaart;1580-1589;12082;https://mass.cultureelerfgoed.nl/id/90;Scheurrak SO1;code;2.9;hoog;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/184;Aanloop Molengat;Texel/Noordzee;lading scheepswrak;1600-1650;46456;https://mass.cultureelerfgoed.nl/id/163;Aanloop Molengat;naam;4.8;hoog;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/1108;BZN-4;Burgzand;lading scheepswrak;1738-1800;47669;https://mass.cultureelerfgoed.nl/id/180;Burgzand Noord 4 (BZN 4);code;1.5;hoog;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/739;Beachy Head wrak Amsterdam;Hastings;lading scheepswrak;1749-1749;;https://mass.cultureelerfgoed.nl/id/1043;Amsterdam;naam;;middel;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/1531;Burgzand Noord 17 (BZN17);Den Burg;WRAK.SCHIP;1650-1650;420178;https://mass.cultureelerfgoed.nl/id/538;Burgzand Noord 17 (BZN 17/Palmhoutwrak));code;1.8;hoog;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/2548;"Groenwoudseweg; Kavel P5/6";Zeewolde;IWRK;1875-1900;;https://mass.cultureelerfgoed.nl/id/4114;ZP5/ZP6;code;0.3;hoog;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/186;Scheurrak SO 1;Waddenzee;lading scheepswrak;1550-1600;12083;https://mass.cultureelerfgoed.nl/id/90;Scheurrak SO1;code;3.8;hoog;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/870;scheepswrak G35;Noordoostpolder;lading scheepswrak;1400-1450;404911;https://mass.cultureelerfgoed.nl/id/2045;NG35;kavel+afstand;0.0;hoog;
+BoneInfo;https://linkeddata.cultureelerfgoed.nl/archeozoologie/id/boneinfo/cluster/578;LZ1;Onbekend;Scheepvaart;1600-1625;;;;;;;
+BoneInfo;https://linkeddata.cultureelerfgoed.nl/archeozoologie/id/boneinfo/cluster/1613;Veldhuizen;De Meern;Scheepvaart;175-210;44489;;;;;;
+BoneInfo;https://linkeddata.cultureelerfgoed.nl/archeozoologie/id/boneinfo/cluster/1614;Veldhuizen;De Meern;Scheepvaart;150-180;44489;;;;;;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/1482;Nieuwe Bierkaai;Hulst;WRAK.SCHIP;1200-1400;;;;;;;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/185;Scheer 1;Waddenzee;lading scheepswrak;1600-1650;47682;;;;;;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/1132;Sophia Albertina;Noordzee;lading scheepswrak;1500-1950;48090;;;;;;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/2538;Westerveld 2;Vlieland;IWRK;1552-1553;;;;;;;
+RADAR;https://linkeddata.cultureelerfgoed.nl/archeobotanie/id/radar/site/814;scheepswrak;Hindeloopen;lading scheepswrak;1650-1700;411698;;;;;;

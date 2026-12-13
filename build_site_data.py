@@ -19,21 +19,171 @@ MASS_MAP = r"C:\AI\projects\mass-linked-data\data\records\nl"
 GLOB = os.path.join(HIER, "data", "globalise")
 BASIS = "https://id.globalise.nl/hdl:20.500.14722/"
 
-# Rijksmonumenten waarvan de formele omschrijving de VOC noemt (CHO-endpoint, 12-12-2026).
-# De toewijzing aan een kamer is met de hand gedaan en moet worden nagekeken.
-RIJKSMONUMENTEN = {
-    "Enkhuizen": [{"nr": "15235", "naam": "Peperhuis, pakhuizen van de Oost-Indische Compagnie",
-                   "adres": "Wierdijk 12, Enkhuizen", "lon": 5.29715, "lat": 52.70359}],
-    "Delft": [{"nr": "32873", "naam": "Voormalig depot van de Verenigde Oost-Indische Compagnie",
-               "adres": "Achterhaven 146, Rotterdam (Delfshaven)", "lon": 4.45042, "lat": 51.90606}],
-    "Zeeland": [{"nr": "29283", "naam": "Woning van de opper-equipagemeester (Commerciehuis)",
-                 "adres": "Maisbaai 8, Middelburg", "lon": 3.62342, "lat": 51.49992}],
-}
-
 # Schematische zeewegen (lat, lon); geen gevaren koersen.
 EUR_KAAP = [(49.5, -5.5), (43, -11), (33, -16), (16, -24), (4, -24), (-15, -30), (-30, -20), (-35, 5), (-34.4, 18.2)]
 KAAP_OOST = [(-36.5, 22), (-40, 45), (-40, 75), (-36, 95), (-20, 104), (-7.5, 104.5), (-6.0, 106.6)]
 KAAP_ZUIDAZIE = [(-36, 25), (-32, 45), (-20, 58), (-5, 65), (5, 77)]
+
+
+def lees_als_bestaat(pad, **kw):
+    return lees(pad, **kw) if os.path.exists(pad) else []
+
+
+def telt_mee(r, ook=()):
+    """Regel uit een koppeltabel: de beoordeling gaat voor, anders alleen zekerheid hoog."""
+    b = (r.get("beoordeling") or "").strip().lower()
+    if b in ("ja", "akkoord"):
+        return True
+    if b == "nee":
+        return False
+    return r.get("zekerheid", "hoog") in ("hoog", *ook)
+
+
+def rijksmonumenten():
+    uit = defaultdict(list)
+    for r in lees_als_bestaat(os.path.join(HIER, "model", "rijksmonumenten_voc.csv"), delimiter=";"):
+        if (r.get("beoordeling") or "").strip().lower() == "nee":
+            continue
+        uit[r["kamer"]].append({"nr": r["rijksmonumentnummer"], "naam": r["naam"],
+                                "adres": ", ".join(x for x in (r["adres"], r["plaats"]) if x),
+                                "lon": float(r["lon"]) if r["lon"] else None, "lat": float(r["lat"]) if r["lat"] else None,
+                                "beeld": r["afbeelding"]})
+    return dict(uit)
+
+
+def brieven(sid):
+    """Documenten in het VOC-archief die de scheepsnaam noemen (fetch_brieven.py)."""
+    pad = os.path.join(HIER, "data", "brieven", sid + ".json")
+    if not os.path.exists(pad):
+        return None
+    with open(pad, encoding="utf-8") as f:
+        d = json.load(f)
+    schoon = lambda t: re.sub(r"\s+", " ", re.sub(r"\[([^\]]*)\]\{[^}]*\}", r"\1", t or "")).strip(" «»")
+    return {"n": d["documenten"], "gekoppeld": d["via_koppeling"], "van": d["van"], "tot": d["tot"], "url": d["zoek_url"],
+            "top": [{"id": t["id"], "titel": schoon(t["titel"])[:170], "datum": (t["datum"] or "").split(" / ")[0],
+                     "plaats": t["plaats"] or "", "fragment": schoon(t["fragment"])[:230] if i == 0 else ""}
+                    for i, t in enumerate(d["top"])]}
+
+
+def gulden(t):
+    """'5.107,14,8' (gulden, stuivers, penningen) -> 5107."""
+    m = re.match(r"[\d.]+", t or "")
+    return int(m.group().replace(".", "")) if m and m.group().strip(".") else 0
+
+
+def lading_bgb():
+    """Per DAS-schip: reizen met lading uit de Boekhouder-Generaal Batavia (fetch_bgb.py)."""
+    pad = os.path.join(HIER, "data", "bgb", "lading.json")
+    if not os.path.exists(pad):
+        return {}, {}
+    with open(pad, encoding="utf-8") as f:
+        lading = json.load(f)
+    zeker, mogelijk = defaultdict(list), defaultdict(int)
+    for r in lees_als_bestaat(os.path.join(HIER, "model", "reizen_bgb.csv"), delimiter=";"):
+        if not telt_mee(r):
+            if r["zekerheid"] == "middel" and (r.get("beoordeling") or "").strip().lower() != "nee":
+                mogelijk[r["das_schip"]] += 1
+            continue
+        nr = r["bgb_reis"].rsplit("/", 1)[1]
+        l = lading.get(nr)
+        if not l:
+            continue
+        wd = lambda g: gulden(g["waarde"]) or gulden(g.get("waarde_indisch"))
+        goederen = sorted(l["goederen"], key=lambda g: -wd(g))
+        zeker[r["das_schip"]].append({
+            "nr": nr, "boekjaar": r["boekjaar"], "van": r["van"], "naar": r["naar"], "aankomst": l["aankomst"],
+            "das": r["das_reis_volgens_bgb"], "waarde": gulden(l["waarde"]) or gulden(l["waarde_indisch"]), "regels": len(goederen),
+            "goederen": [{"aantal": g["aantal"], "eenheid": g["eenheid"], "product": g["product"],
+                          "soort": g["soort"], "waarde": wd(g)} for g in goederen[:6]]})
+    for lijst in zeker.values():
+        lijst.sort(key=lambda x: (x["boekjaar"], int(x["nr"])))
+    return zeker, mogelijk
+
+
+def laad_koloniaal():
+    pad = os.path.join(HIER, "data", "koloniaal.json")
+    if not os.path.exists(pad):
+        return {}
+    with open(pad, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def streken_bij(punten, koloniaal):
+    """Streken met koloniale objecten waar een van de punten (lat, lon) in valt."""
+    uit = []
+    for naam, k in koloniaal.items():
+        z, w, n, o = k["kader"]
+        if k["objecten"] and any(z <= lat <= n and w <= lon <= o for lat, lon in punten):
+            uit.append(naam)
+    return uit
+
+
+def onderzoek_en_cho():
+    """Per MaSS-id: onderzoek aan dierlijke en plantaardige resten, en de registratie in de CHO-data."""
+    docs = {}
+    for naam in ("boneinfo", "radar"):
+        pad = os.path.join(HIER, "data", "onderzoek", naam + ".json")
+        if os.path.exists(pad):
+            with open(pad, encoding="utf-8") as f:
+                for d in json.load(f):
+                    docs[d["uri"]] = d
+    eerste = lambda d, k: (d.get(k) or [""])[0]
+    onderzoek, cho = defaultdict(list), defaultdict(list)
+    for r in lees_als_bestaat(os.path.join(HIER, "model", "wrakken_onderzoek.csv"), delimiter=";"):
+        d = docs.get(r["uri"])
+        if not d or not r["mass_uri"] or not telt_mee(r):
+            continue
+        soorten = sorted(set(d.get("diersoort") or d.get("plantnaam") or []))
+        onderzoek[r["mass_uri"].rsplit("/", 1)[1]].append({
+            "bron": r["bron"], "uri": r["uri"], "titel": eerste(d, "titel"), "auteur": "; ".join(d.get("auteur") or []),
+            "jaar": eerste(d, "publicatiejaar"), "tekst": tekst_uit_html(eerste(d, "omschrijving"), 300),
+            "soorten": soorten[:14], "aantal": len(soorten),
+            "gebruik": sorted(x.replace("_", " en ") for x in d.get("gebruiksplantCategorie") or []),
+            "rapport": eerste(d, "rapportUrl")})
+    for r in lees_als_bestaat(os.path.join(HIER, "model", "wrakken_cho.csv"), delimiter=";"):
+        if not telt_mee(r):
+            continue
+        cho[r["mass_uri"].rsplit("/", 1)[1]].append({
+            "uri": r["cho_uri"], "klasse": r["klasse"], "type": r["type"], "jaren": r["jaren"].strip("-"),
+            "archis": r["archis"], "plaats": r["plaats"]})
+    return onderzoek, cho
+
+
+def wrakmonumenten():
+    """Per MaSS-id: het rijksmonument dat dit wrak beschermt (koppel_wrakmonumenten.py)."""
+    uit = {}
+    for r in lees_als_bestaat(os.path.join(HIER, "model", "wrakken_rijksmonument.csv"), delimiter=";"):
+        if not r["mass_uri"] or not telt_mee(r):
+            continue
+        uit[r["mass_uri"].rsplit("/", 1)[1]] = {"nr": r["rijksmonumentnummer"], "naam": r["naam"], "tekst": r["omschrijving"],
+                                                "terrein": r["soort"] != "wrak"}
+    return uit
+
+
+def batavialand():
+    """Per MaSS-id: foto's en tekeningen van Museum Batavialand (koppeltabel van mass-linked-data)."""
+    basis = os.path.dirname(os.path.dirname(os.path.dirname(MASS_MAP)))
+    tabel = lees_als_bestaat(os.path.join(basis, "model", "batavia_wrakken.csv"), delimiter=";")
+    bij = {r["aanduiding"]: r["mass_uri"].rsplit("/", 1)[1] for r in tabel if r["mass_uri"] and telt_mee(r)}
+    uit = defaultdict(lambda: {"fotos": [], "tekeningen": 0, "aanduiding": ""})
+    for soort in ("fotos", "tekeningen"):
+        pad = os.path.join(basis, "data", "batavia", soort + ".jsonl")
+        if not os.path.exists(pad):
+            continue
+        with open(pad, encoding="utf-8") as f:
+            for regel in f:
+                d = json.loads(regel)
+                mid = bij.get((d.get("wrak") or [""])[0])
+                if not mid:
+                    continue
+                uit[mid]["aanduiding"] = uit[mid]["aanduiding"] or d["wrak"][0]
+                if soort == "tekeningen":
+                    uit[mid]["tekeningen"] += 1          # rechten voorbehouden: alleen tellen
+                elif d.get("beeld") and "creativecommons" in (d.get("rechten") or ""):
+                    uit[mid]["fotos"].append({"beeld": d["beeld"].replace("width=1000&height=1000", "width=480&height=480"),
+                                              "tekst": "; ".join(d.get("beschrijving") or [])[:140],
+                                              "datum": (d.get("datering") or [""])[0], "uri": d.get("uri", "")})
+    return uit
 
 
 def jaar(w):
@@ -164,6 +314,9 @@ def main():
     for r in lees(os.path.join(das, "das_voyage.csv")):
         dreizen[r["shipID"]].append(r)
 
+    koloniaal = laad_koloniaal()
+    onderzoek, cho = onderzoek_en_cho()
+    lading, lading_mogelijk = lading_bgb()
     schepen, met_route = [], 0
     for k in kop:
         mid = k["mass_uri"].rsplit("/", 1)[1]
@@ -234,6 +387,11 @@ def main():
                         "aankomst": r["voyArrivalDateEDTF"], "naar": dplaats.get(r["voyArrivalPlaceID"], ""),
                         "url": r["url"]} for r in rz],
             "trajecten": trajecten, "lijnen": lijnen,
+            "brieven": brieven(sid),
+            "lading": lading.get(sid, []), "lading_mogelijk": lading_mogelijk.get(sid, 0),
+            "streken": streken_bij([(t["naar"]["lat"], t["naar"]["lon"]) for t in trajecten
+                                    if t["naar"] and t["naar"]["lat"] is not None] + ([wrak] if wrak else []), koloniaal),
+            "onderzoek": onderzoek.get(mid, []), "cho": cho.get(mid, []),
         })
 
     # Overige MaSS-wrakken uit dezelfde tijd, als achtergrond op de kaart.
@@ -253,12 +411,60 @@ def main():
             overig.append([m["id"], re.sub(r"\s*\(\+?\d{4}\)\s*$", "", m.get("name") or ""), j, round(lat, 3), round(lon, 3)])
 
     schepen.sort(key=lambda s: (s["jaar"] or 0, s["naam"]))
-    uit = {"schepen": schepen, "overig": overig, "rijksmonumenten": RIJKSMONUMENTEN,
-           "stand": {"gekoppeld": len(schepen), "met_route": met_route, "overig": len(overig)}}
+
+    # Tweede ingang: wrakken in Nederland met opgravingsbeeld, onderzoek of registratie.
+    beeld = batavialand()
+    with open(os.path.join(os.path.dirname(os.path.dirname(MASS_MAP)), "list_nl.json"), encoding="utf-8") as f:
+        lijst = {x["id"]: x for x in json.load(f)}
+    wrakken = []
+    monument = wrakmonumenten()
+    for mid in sorted(set(beeld) | set(onderzoek) | set(cho) | set(monument), key=int):
+        pad = os.path.join(MASS_MAP, mid + ".json")
+        if not os.path.exists(pad):
+            continue
+        with open(pad, encoding="utf-8") as f:
+            m = json.load(f)
+        try:
+            lat, lon = float(m["lat"]), float(m["lon"])
+        except (TypeError, ValueError):
+            continue
+        if (lat, lon) == (0.0, 0.0):
+            continue
+        b = beeld.get(mid, {"fotos": [], "tekeningen": 0, "aanduiding": ""})
+        fotos = b["fotos"]
+        stap = max(1, len(fotos) // 8)
+        eigen = re.search(r'<img[^>]+src="(/photos/[^"]+)"', (m.get("body") or "") + (m.get("stories") or ""))
+        l = lijst.get(mid, {})
+        wrakken.append({
+            "id": mid, "naam": re.sub(r"\s*\(\+?\d{4}\)\s*$", "", m.get("name") or ""),
+            "jaar": jaar(m.get("lastyear")) or jaar(m.get("firstyear")),
+            "van": jaar(m.get("firstyear")), "tot": jaar(m.get("lastyearend")) or jaar(m.get("lastyear")),
+            "type": l.get("subtype") or "", "ontdekt": l.get("discovery") or "",
+            "locatie": (m.get("location") or "").strip(" ,"), "lat": round(lat, 4), "lon": round(lon, 4),
+            "tekst": tekst_uit_html(m.get("body")), "auteur": m.get("author") or "",
+            "beeld": "https://mass.cultureelerfgoed.nl" + eigen.group(1) if eigen else "",
+            "aanduiding": b["aanduiding"], "fotos": fotos[::stap][:8], "aantal_fotos": len(fotos),
+            "tekeningen": b["tekeningen"], "onderzoek": onderzoek.get(mid, []), "cho": cho.get(mid, []),
+            "rijksmonument": monument.get(mid),
+            "voc": mid in {s["id"] for s in schepen},
+        })
+    wrakken.sort(key=lambda w: (w["jaar"] or 0, w["naam"]))
+
+    uit = {"schepen": schepen, "overig": overig, "wrakken": wrakken, "rijksmonumenten": rijksmonumenten(),
+           "koloniaal": {k: {"aantal": len(v["objecten"]),
+                             "objecten": list({o["beeld"] or o["uri"]: o for o in sorted(v["objecten"], key=lambda o: not o["beeld"])}.values())[:4]}
+                         for k, v in koloniaal.items()},
+           "stand": {"gekoppeld": len(schepen), "met_route": met_route, "overig": len(overig),
+                     "wrakken": len(wrakken), "met_brieven": sum(1 for s in schepen if s["brieven"] and s["brieven"]["n"]),
+                     "brieven_opgehaald": sum(1 for s in schepen if s["brieven"]),
+                     "met_lading": sum(1 for s in schepen if s["lading"])}}
     os.makedirs(os.path.join(HIER, "site"), exist_ok=True)
     with open(os.path.join(HIER, "site", "data.js"), "w", encoding="utf-8") as f:
         f.write("window.DATA = " + json.dumps(uit, ensure_ascii=False, separators=(",", ":")) + ";\n")
-    print(uit["stand"], "kamers:", sorted({s["kamer"] for s in schepen}))
+    print(uit["stand"])
+    print("wrakken met foto's:", sum(1 for w in wrakken if w["fotos"]), "met onderzoek:", sum(1 for w in wrakken if w["onderzoek"]),
+          "met CHO:", sum(1 for w in wrakken if w["cho"]), "| schepen met streek:", sum(1 for s in schepen if s["streken"]),
+          "| kamers met rijksmonument:", sorted(uit["rijksmonumenten"]))
 
 
 if __name__ == "__main__":
