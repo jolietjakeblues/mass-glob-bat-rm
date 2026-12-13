@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Over Vergaan onderweg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --diep: #f4f8f7; --ondiep: #cfe3e8; --land: #eadfb8; --landrand: #b9a66a;
+    --inkt: #17313a; --inkt-zacht: #4d6670; --magenta: #a3195b; --papier: #fbfcfa; --lijn: #c5d3d4;
+    --tekst: "Gentium Book Plus", "Iowan Old Style", Georgia, serif;
+    --werk: "Archivo", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--diep); color: var(--inkt); font-family: var(--tekst); font-size: 18px; line-height: 1.6; }
+  a { color: var(--magenta); text-underline-offset: 0.15em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--magenta); outline-offset: 2px; }
+
+  .kop { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.4rem; padding: 0.6rem 1.25rem; border-bottom: 1px solid var(--inkt); background: var(--papier); }
+  .kop a.titel { font: italic 700 1.55rem/1 var(--tekst); color: var(--inkt); text-decoration: none; }
+  .kop nav { font-family: var(--werk); font-size: 0.9rem; display: flex; gap: 1.2rem; }
+
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1 { font: italic 400 clamp(2.8rem, 7vw, 4.4rem)/0.95 var(--tekst); margin: 0 0 1.2rem; letter-spacing: -0.012em; }
+  .inleiding { font-size: 1.3rem; line-height: 1.45; margin: 0 0 2.5rem; max-width: 34ch; }
+  h2 { font: 600 1.05rem/1.3 var(--werk); margin: 2.8rem 0 0.5rem; padding-top: 0.9rem; border-top: 1px solid var(--inkt); }
+  p, li { max-width: 62ch; }
+  p { margin: 0 0 0.9rem; }
+  ul { padding-left: 1.2rem; margin: 0 0 0.9rem; }
+  li { margin-bottom: 0.35rem; }
+
+  /* De twee ingangen: twee gelijkwaardige keuzes, dus naast elkaar. */
+  .ingangen { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0 0 1rem; }
+  .ingangen a { display: block; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--inkt); background: var(--papier); color: var(--inkt); text-decoration: none; }
+  .ingangen a:hover { background: var(--ondiep); }
+  .ingangen strong { display: block; font: italic 400 1.6rem/1.1 var(--tekst); margin-bottom: 0.4rem; }
+  .ingangen span { font-family: var(--werk); font-size: 0.9rem; line-height: 1.45; display: block; }
+
+  .tabel { overflow-x: auto; margin: 0.6rem 0 1rem; }
+  table { border-collapse: collapse; font-family: var(--werk); font-size: 0.88rem; line-height: 1.4; min-width: 34rem; }
+  th, td { text-align: left; padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--lijn); vertical-align: top; }
+  th { font-weight: 600; border-bottom-color: var(--inkt); }
+  .klein { font-family: var(--werk); font-size: 0.86rem; color: var(--inkt-zacht); line-height: 1.45; }
+
+  @media (max-width: 620px) { .ingangen { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="kop">
+  <a class="titel" href="index.html">Vergaan onderweg</a>
+  <nav><a href="index.html">Naar de kaart</a></nav>
+</header>
+
+<main>
+  <h1>Over Vergaan onderweg</h1>
+  <p class="inleiding">Een wrak op de zeebodem is het einde van een reis. Deze site zoekt bij het wrak de rest van het verhaal: de kade, de lading, de mensen aan boord en de brieven die erover geschreven zijn.</p>
+
+  <p>Vergaan onderweg is een ontwerp met echte gegevens. Het verbindt de scheepswrakken uit MaSS, de wrakkendatabase van de Rijksdienst voor het Cultureel Erfgoed, met acht andere open bronnen. Geen van die bronnen is voor deze site aangepast; alleen de verbindingen zijn nieuw.</p>
+
+  <h2>Twee ingangen</h2>
+  <div class="ingangen">
+    <a href="index.html#133"><strong>Schepen met een reis</strong>
+      <span><b id="n-schepen">540</b> schepen van de VOC. Je volgt een schip van de kamer die het uitrustte, over zee, tot de plek waar het verging.</span></a>
+    <a href="index.html#w90"><strong>Wrakken zonder naam</strong>
+      <span><b id="n-wrakken">241</b> wrakken in Nederland. Niemand weet hoe ze heetten; de opgraving en het onderzoek vertellen wat er aan boord was.</span></a>
+  </div>
+
+  <h2>Wat je bij een schip ziet</h2>
+  <ul>
+    <li><strong>Aan de wal.</strong> De kamer van de VOC die het schip uitrustte, met de gebouwen van die kamer die nu rijksmonument zijn.</li>
+    <li><strong>Onderweg.</strong> De reizen tussen Nederland en Azië, en voor de achttiende eeuw de lading zoals de Boekhouder-Generaal in Batavia die boekte. Bij <span id="n-lading">212</span> schepen is lading gevonden.</li>
+    <li><strong>Aan boord.</strong> Wie er aanmonsterde voor de laatste uitreis: rang, herkomst en hoe de dienst eindigde. Bij <span id="n-opvarenden">ruim 200</span> schepen zijn de soldijboeken bewaard.</li>
+    <li><strong>Vergaan.</strong> De zin uit het scheepvaartregister en het verhaal van het wrak uit MaSS.</li>
+    <li><strong>In de brieven.</strong> Documenten uit het VOC-archief die de scheepsnaam noemen in de jaren dat het schip voer. Bij <span id="n-brieven">476</span> schepen zijn die gevonden.</li>
+  </ul>
+
+  <h2>Wat je bij een wrak ziet</h2>
+  <ul>
+    <li><strong>Opgegraven.</strong> Foto's van de opgraving uit de maritieme rijkscollectie bij Museum Batavialand.</li>
+    <li><strong>Wat er aan boord was.</strong> Onderzoek aan botten, insecten, zaden en vruchten uit het wrak.</li>
+    <li><strong>Beschermd en vastgelegd.</strong> De registratie in Archis, en of het wrak in een archeologisch rijksmonument ligt. Aanloop Molengat, ten westen van Texel, is het enige rijksmonument in de Noordzee.</li>
+  </ul>
+
+  <h2>De bronnen</h2>
+  <div class="tabel"><table>
+    <tr><th>Bron</th><th>Wat de site eruit haalt</th><th>Licentie</th></tr>
+    <tr><td><a href="https://mass.cultureelerfgoed.nl/">MaSS</a>, Rijksdienst voor het Cultureel Erfgoed</td><td>Het wrak: plaats, jaar, verhaal, beeld</td><td>CC BY-SA 4.0</td></tr>
+    <tr><td><a href="https://globalise.nl/">GLOBALISE</a>, Huygens Instituut</td><td>Schip, trajecten, plaatsen, documenten uit het VOC-archief</td><td>CC BY 4.0, transcripties CC0</td></tr>
+    <tr><td><a href="https://doi.org/10.34894/RJ7UEA">Dutch-Asiatic Shipping</a>, verrijkte set (Petram 2026)</td><td>Reizen, kamer, bouwjaar, de zin over het verlies</td><td>CC BY 4.0</td></tr>
+    <tr><td><a href="https://bgb.huygens.knaw.nl/">Boekhouder-Generaal Batavia</a>, Huygens Instituut</td><td>Lading per reis</td><td>niet vermeld</td></tr>
+    <tr><td><a href="https://semanticweb.cs.vu.nl/dss/home">Dutch Ships and Sailors</a>, VU Amsterdam; VOC Opvarenden, Nationaal Archief</td><td>Opvarenden van de laatste uitreis</td><td>niet vermeld</td></tr>
+    <tr><td><a href="https://www.batavialand.nl/">Museum Batavialand</a>, via Collectie Nederland</td><td>Opgravingsfoto's</td><td>CC BY-SA 3.0</td></tr>
+    <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/archeozoologie/boneinfo">BoneInfo</a> en <a href="https://linkeddata.cultureelerfgoed.nl/archeobotanie/radar">RADAR</a></td><td>Onderzoek aan dierlijke en plantaardige resten</td><td>zie de datasets</td></tr>
+    <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/cho">Cultuurhistorische objecten</a>, RCE</td><td>Rijksmonumenten en de registratie in Archis</td><td>zie de dataset</td></tr>
+    <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/colonialobjects">Objecten uit een koloniale context</a>, Rijkscollectie</td><td>Objecten uit de streken waar de schepen kwamen</td><td>CC BY-SA 4.0</td></tr>
+  </table></div>
+  <p class="klein">Waar een bron geen licentie vermeldt, toont de site alleen een uittreksel of tellingen, met een link naar de bron. Van de tekeningen bij Museum Batavialand zijn de rechten voorbehouden; die worden alleen geteld.</p>
+
+  <h2>Hoe de verbindingen zijn gemaakt</h2>
+  <p>Een computer heeft de verbindingen gelegd, volgens vaste regels. Een wrak hoort bij een VOC-schip als de naam gelijk is en het jaar van vergaan op de laatste reis valt, of als het scheepvaartregister het verlies in dat jaar noemt. Lading en opvarenden hangen aan het reisnummer uit Dutch-Asiatic Shipping, dat de bronnen zelf gebruiken. Onderzoek en registratie zijn aan een wrak gekoppeld op naam of kavelcode en op afstand.</p>
+  <p>De site toont alleen verbindingen die volgens die regels zeker zijn. Twijfelgevallen staan in tabellen die een mens kan beoordelen. Dat is nog niet gebeurd: geen enkele verbinding is met de hand nagekeken.</p>
+
+  <h2>Wat je moet weten</h2>
+  <ul>
+    <li>De lijn op de kaart is een schematische zeeweg tussen de plaatsen die de bronnen noemen. Het is niet de gevaren koers.</li>
+    <li>De documenten uit het VOC-archief zijn op scheepsnaam gezocht. Een ander schip met dezelfde naam komt mee. De transcripties zijn door een computer gemaakt en bevatten fouten.</li>
+    <li>Lading en opvarenden bestaan alleen voor de achttiende eeuw. Vroege schepen, zoals de Batavia, hebben die niet.</li>
+    <li>De opvarenden zijn de mensen die aanmonsterden voor de laatste uitreis. Niet iedereen was nog aan boord toen het schip verging.</li>
+    <li>De objecten uit de Rijkscollectie zijn niet met deze schepen vervoerd. Ze komen uit dezelfde streek.</li>
+    <li>Voor de kamer Rotterdam is geen rijksmonument gevonden.</li>
+  </ul>
+
+  <h2>Een koloniale onderneming</h2>
+  <p>De VOC dreef handel met geweld. De schepen op deze site vervoerden specerijen en textiel, maar ook soldaten, tot slaaf gemaakte mensen en geroofde goederen. De bronnen zijn geschreven door en voor de Compagnie: ze tellen lading en soldij, en zwijgen over wie er niet in de boeken stond.</p>
+
+  <h2>Colofon</h2>
+  <p>Ontwerp en koppelingen: 2026. De scripts en de koppeltabellen staan op <a href="https://github.com/jolietjakeblues/vergaan-onderweg">GitHub</a>. Dit is een ontwerp, geen officiële site van de Rijksdienst voor het Cultureel Erfgoed of van een van de andere bronhouders.</p>
+</main>
+
+<script src="data.js"></script>
+<script>
+  // De aantallen komen uit dezelfde gegevens als de kaart, zodat ze niet uit de pas lopen.
+  (function () {
+    const s = window.DATA && window.DATA.stand;
+    if (!s) return;
+    const zet = (id, n) => { if (n != null) document.getElementById(id).textContent = Number(n).toLocaleString("nl-NL"); };
+    zet("n-schepen", s.gekoppeld); zet("n-wrakken", s.wrakken); zet("n-lading", s.met_lading);
+    zet("n-brieven", s.met_brieven); if (s.met_opvarenden) zet("n-opvarenden", s.met_opvarenden);
+  })();
+</script>
+</body>
+</html>

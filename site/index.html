@@ -45,6 +45,7 @@
   .zoek { display: flex; gap: 0.4rem; align-items: center; font-family: var(--werk); font-size: 0.9rem; }
   .zoek input { width: 12rem; padding: 0.35rem 0.55rem; border: 1px solid var(--inkt); background: #fff; border-radius: 2px; }
   .knop { font-family: var(--werk); font-size: 0.9rem; font-weight: 500; padding: 0.35rem 0.7rem; border: 1px solid var(--inkt); background: transparent; border-radius: 2px; cursor: pointer; }
+  a.knop { text-decoration: none; color: var(--inkt); }
   .knop:hover { background: var(--inkt); color: var(--papier); }
 
   /* Logboek */
@@ -165,6 +166,7 @@
       <datalist id="namen"></datalist>
     </form>
     <button class="knop" id="open-bronnen" type="button">Over de bronnen</button>
+    <a class="knop over" href="about.html">Over deze site</a>
   </header>
 
   <main class="logboek" id="logboek" aria-live="polite"></main>
@@ -199,6 +201,7 @@
     <tr><td><a href="https://globalise.nl/">GLOBALISE</a>, Huygens Instituut</td><td>Schip, trajecten, plaatsen en de documenten uit het VOC-archief</td><td>CC BY 4.0, transcripties CC0</td></tr>
     <tr><td><a href="https://doi.org/10.34894/RJ7UEA">Dutch-Asiatic Shipping</a>, verrijkte set (Petram 2026)</td><td>Reizen, kamer, bouwjaar en de zin over het verlies</td><td>CC BY 4.0</td></tr>
     <tr><td><a href="https://bgb.huygens.knaw.nl/">Boekhouder-Generaal Batavia</a>, Huygens Instituut</td><td>De lading per reis in de achttiende eeuw</td><td>niet vermeld; daarom alleen een uittreksel met link</td></tr>
+    <tr><td><a href="https://semanticweb.cs.vu.nl/dss/home">Dutch Ships and Sailors</a>, VU Amsterdam; VOC Opvarenden, Nationaal Archief</td><td>Wie er op de laatste uitreis aan boord ging, vanaf ongeveer 1700</td><td>niet vermeld; daarom alleen tellingen</td></tr>
     <tr><td><a href="https://www.batavialand.nl/">Museum Batavialand</a>, via Collectie Nederland</td><td>Opgravingsfoto's van de maritieme rijkscollectie</td><td>CC BY-SA 3.0; tekeningen niet getoond</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/archeozoologie/boneinfo">BoneInfo</a> en <a href="https://linkeddata.cultureelerfgoed.nl/archeobotanie/radar">RADAR</a></td><td>Onderzoek aan dierlijke en plantaardige resten uit wrakken</td><td>zie de datasets</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/cho">Cultuurhistorische objecten</a>, RCE</td><td>Rijksmonumenten van de VOC en de registratie van wrakken in Archis</td><td>CC0 / CC BY</td></tr>
@@ -502,6 +505,19 @@
       boeken = `<h4>In de boeken van Batavia</h4><p class="klein">${s.lading_mogelijk === 1 ? "Eén reis past" : `${s.lading_mogelijk} reizen passen`} op naam en jaar, maar zonder DAS-reisnummer. Ze zijn niet zeker van dit schip. <a href="https://bgb.resources.huygens.knaw.nl/voyages_results?ship_name=${encodeURIComponent(s.naam)}">Zoek het schip bij de Boekhouder-Generaal</a></p>`;
     }
 
+    let aanBoord = "";
+    const o = s.opvarenden;
+    if (o) {
+      const rij = paren => `<ul class="rijen">${paren.map(x => `<li><span>${esc(x[0])}</span><span class="bij">${getal(x[1])}</span></li>`).join("")}</ul>`;
+      aanBoord = `<li><h3>Aan boord, ${getal(o.n)} opvarenden</h3>
+        <p>Zij monsterden aan voor de laatste uitreis${o.vertrek ? `, vertrokken op ${datum(o.vertrek)}` : ""}.${o.schipper ? ` Schipper was ${esc(o.schipper.naam)}${o.schipper.herkomst ? ` uit ${esc(o.schipper.herkomst)}` : ""}.` : ""}</p>
+        ${o.vergaan ? `<p>Bij ${o.vergaan === 1 ? "één van hen" : `${getal(o.vergaan)} van hen`} sluit het soldijboek met “Schip vergaan”.</p>` : ""}
+        <h4>Rang</h4>${rij(o.rangen)}
+        <h4>Waar ze vandaan kwamen</h4>${rij(o.herkomst)}
+        <h4>Hoe hun dienst eindigde</h4>${rij(o.einde)}
+        <p class="klein">Steeds de vijf grootste groepen. Uit de VOC Opvarenden (soldijboeken), via Dutch Ships and Sailors, gekoppeld op DAS-reis ${esc(o.reis)}. Niet iedereen was nog aan boord toen het schip verging: wie in Azië bleef of eerder stierf, staat hier ook. “Schip vergaan” zegt hoe het soldijboek is afgesloten, niet of iemand de ramp overleefde. <a href="https://semanticweb.cs.vu.nl/dss/browse/list_resource?r=${encodeURIComponent("http://purl.org/collections/nl/dss/das/voyage-" + o.reis.replace(".", "_"))}">Bekijk de reis bij Dutch Ships and Sailors</a></p></li>`;
+    }
+
     let brieven;
     const b = s.brieven;
     if (!b) brieven = `<p class="klein">Voor dit schip zijn de documenten nog niet opgezocht.</p>`;
@@ -526,6 +542,7 @@
           ${s.kamer && !rm.length ? `<p class="klein">Voor deze kamer is nog geen rijksmonument gevonden.</p>` : ""}
         </li>
         <li><h3>Onderweg${s.reizen.length > 1 ? `, ${s.reizen.length} reizen tussen Nederland en Azië` : ""}</h3>${onderweg}${boeken}${streek}</li>
+        ${aanBoord}
         <li class="vergaan"><h3>Vergaan</h3>
           ${s.verlies ? `<blockquote lang="en">${esc(s.verlies)}</blockquote><p class="klein">Uit Dutch-Asiatic Shipping.</p>` : ""}
           ${s.tekst ? `<p>${esc(s.tekst)}</p>` : ""}

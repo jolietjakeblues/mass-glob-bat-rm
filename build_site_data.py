@@ -12,7 +12,7 @@ import json
 import math
 import os
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 MASS_MAP = r"C:\AI\projects\mass-linked-data\data\records\nl"
@@ -98,6 +98,26 @@ def lading_bgb():
     for lijst in zeker.values():
         lijst.sort(key=lambda x: (x["boekjaar"], int(x["nr"])))
     return zeker, mogelijk
+
+
+def opvarenden(reizen):
+    """Wie er op de laatste uitreis aan boord ging (fetch_opvarenden.py), samengevat."""
+    heen = [r for r in reizen if r["heen"] and (r.get("vertrek") or "0")[:4] >= "1699"]
+    if not heen:
+        return None
+    pad = os.path.join(HIER, "data", "opvarenden", heen[-1]["nr"] + ".json")
+    if not os.path.exists(pad):
+        return None
+    with open(pad, encoding="utf-8") as f:
+        mensen = json.load(f)
+    if not mensen:
+        return None
+    top = lambda veld, n: [[k, v] for k, v in Counter(m[veld] for m in mensen if m[veld]).most_common(n)]
+    schipper = next((m for m in mensen if m["rang"] == "Schipper"), None)
+    return {"reis": heen[-1]["nr"], "vertrek": heen[-1].get("vertrek") or "", "n": len(mensen),
+            "schipper": {"naam": schipper["naam"], "herkomst": schipper["herkomst"], "einde": schipper["einde"]} if schipper else None,
+            "rangen": top("rang", 5), "herkomst": top("herkomst", 5), "einde": top("einde", 5),
+            "vergaan": sum(1 for m in mensen if m["einde"] == "Schip vergaan")}
 
 
 def laad_koloniaal():
@@ -387,7 +407,8 @@ def main():
                         "aankomst": r["voyArrivalDateEDTF"], "naar": dplaats.get(r["voyArrivalPlaceID"], ""),
                         "url": r["url"]} for r in rz],
             "trajecten": trajecten, "lijnen": lijnen,
-            "brieven": brieven(sid),
+            "brieven": brieven(sid), "opvarenden": opvarenden([{"nr": r["voyNumberDAS"], "heen": r["heenreis"] == "1",
+                                                              "vertrek": r["voyDepartureEDTF"]} for r in rz]),
             "lading": lading.get(sid, []), "lading_mogelijk": lading_mogelijk.get(sid, 0),
             "streken": streken_bij([(t["naar"]["lat"], t["naar"]["lon"]) for t in trajecten
                                     if t["naar"] and t["naar"]["lat"] is not None] + ([wrak] if wrak else []), koloniaal),
@@ -457,7 +478,8 @@ def main():
            "stand": {"gekoppeld": len(schepen), "met_route": met_route, "overig": len(overig),
                      "wrakken": len(wrakken), "met_brieven": sum(1 for s in schepen if s["brieven"] and s["brieven"]["n"]),
                      "brieven_opgehaald": sum(1 for s in schepen if s["brieven"]),
-                     "met_lading": sum(1 for s in schepen if s["lading"])}}
+                     "met_lading": sum(1 for s in schepen if s["lading"]),
+                     "met_opvarenden": sum(1 for s in schepen if s["opvarenden"])}}
     os.makedirs(os.path.join(HIER, "site"), exist_ok=True)
     with open(os.path.join(HIER, "site", "data.js"), "w", encoding="utf-8") as f:
         f.write("window.DATA = " + json.dumps(uit, ensure_ascii=False, separators=(",", ":")) + ";\n")
