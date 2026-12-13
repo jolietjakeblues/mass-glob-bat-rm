@@ -61,13 +61,32 @@ def plat(t):
 
 
 CODE = re.compile(r"^[A-Z]{1,3}\d{1,4}[A-Z]?$")
+GEEN_CODE = re.compile(r"^(NR|NO|NUM)\d")       # 'nr. 5' is een volgnummer, geen kavel
+POLDERPLAATS = {"LELYSTAD", "ALMERE", "ALMERE-BUITEN", "ALMERE-HAVEN", "ALMERE-STAD", "ZEEWOLDE", "DRONTEN", "SWIFTERBANT",
+                "BIDDINGHUIZEN", "EMMELOORD", "ESPEL", "CREIL", "BANT", "RUTTEN", "NAGELE", "URK", "ENS", "MARKNESSE",
+                "LUTTELGEEST", "KRAGGENBURG", "TOLLEBEEK"}
+WATER = {"NOORDZEE", "WADDENZEE", "WESTERSCHELDE", "OOSTERSCHELDE", "IJSSELMEER", "MARKERMEER"}
+
+
+def in_polder(pos):
+    return bool(pos) and 52.25 < pos[0] < 52.86 and 5.15 < pos[1] < 6.0
+
+
+def plaats_klopt(pos, plaats):
+    """Een wrak in de polder hoort niet bij een melding op zee, en omgekeerd."""
+    p = (plaats or "").upper().strip()
+    if p in WATER and in_polder(pos):
+        return False
+    if p in POLDERPLAATS and not in_polder(pos):
+        return False
+    return True
 ALGEMEEN = {"WRAK", "SCHEEPSWRAK", "SCHIP", "NOORD", "ZUID", "OOST", "WEST", "NOORDZEE", "WADDENZEE", "ONBEKEND"}
 
 
 def sleutels(naam):
     """Geeft (codes, kavels, frase) waarmee een MaSS-naam in andere teksten te vinden is."""
     p = plat(naam).split()
-    codes = {w for w in p if CODE.match(w)}
+    codes = {w for w in p if CODE.match(w) and not GEEN_CODE.match(w)}
     # Poldercodes in MaSS beginnen met de sectie (N, O, Z): OM65 is kavel M65.
     kavels = {c[1:] for c in codes if re.match(r"^[NOZ][A-Z]{1,2}\d", c)}
     kern = plat(re.sub(r"\(.*?\)", " ", naam)).strip()
@@ -100,6 +119,23 @@ def schrijf(pad, rijen, velden):
         w = csv.DictWriter(f, fieldnames=velden, delimiter=";")
         w.writeheader()
         w.writerows(rijen)
+
+
+def twijfel(m, tekst, plaats):
+    """Reden om een treffer op kavelcode niet te vertrouwen, of ''."""
+    if not plaats_klopt(m["pos"], plaats):
+        return "plaats past niet bij de ligging in MaSS"
+    w = re.search(r" WERKNAAM ([A-Z]{1,3}\d{1,4}[A-Z]?) ", tekst)
+    if w and w.group(1) not in m["codes"]:
+        return "de werknaam van de melding is een ander wrak"
+    # 'NK47-I' is een ander wrak dan 'NK47-II': het volgnummer moet ook kloppen.
+    volg = re.search(r"-(I{1,3}|IV|V)\s*$", m["naam"].upper())
+    if volg:
+        for c in m["codes"]:
+            na = re.findall(rf" {c} (I{{1,3}}|IV|V) ", tekst)
+            if na and volg.group(1) not in na:
+                return "de melding gaat over een ander volgnummer op dezelfde kavel"
+    return ""
 
 
 def main():
@@ -208,19 +244,24 @@ def main():
                                              + (d.get("archis2Complexnummer") or [])),
                           "plaats": " ".join(d.get("woonplaatsnaam") or d.get("gemeente") or []),
                           "mass_uri": "https://mass.cultureelerfgoed.nl/id/" + m["id"], "mass_naam": m["naam"],
-                          "methode": hoe, "zekerheid": "", "beoordeling": ""})
+                          "methode": hoe, "zekerheid": "", "beoordeling": "",
+                          "_twijfel": twijfel(m, tekst, " ".join(d.get("woonplaatsnaam") or d.get("gemeente") or []))})
+    # (zie twijfel() hieronder voor de redenen om een codetreffer toch niet te vertrouwen)
     # Eenduidig = hoog; past een CHO-object op meer vindplaatsen, of is alleen de naam gelijk, dan middel.
     per_cho = defaultdict(int)
     for r in rijen:
         per_cho[r["cho_uri"]] += 1
     for r in rijen:
-        r["zekerheid"] = "hoog" if r["methode"] == "code" and per_cho[r["cho_uri"]] == 1 else "middel"
+        reden = r.pop("_twijfel")
+        r["zekerheid"] = "hoog" if r["methode"] == "code" and per_cho[r["cho_uri"]] == 1 and not reden else "middel"
+        r["toelichting"] = reden
     pad = os.path.join(HIER, "model", "wrakken_cho.csv")
     oud = bewaard(pad, ("cho_uri", "mass_uri"))
     for r in rijen:
         r["beoordeling"] = oud.get((r["cho_uri"], r["mass_uri"]), "")
     rijen.sort(key=lambda r: (r["zekerheid"], r["mass_naam"], r["klasse"]))
-    schrijf(pad, rijen, list(rijen[0].keys()))
+    kolommen = [k for k in rijen[0] if k != "beoordeling"] + ["beoordeling"]
+    schrijf(pad, rijen, kolommen)
     print("CHO:", len(cho), "objecten opgehaald;", len(rijen), "koppelingen voor",
           len({r["mass_uri"] for r in rijen}), "vindplaatsen; hoog:",
           len({r["mass_uri"] for r in rijen if r["zekerheid"] == "hoog"}))

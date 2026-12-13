@@ -212,7 +212,7 @@
     <li>Alle koppelingen zijn automatisch gemaakt op naam, jaar, kavelcode of afstand. Ze zijn nog niet met de hand nagekeken.</li>
     <li>De lijn op de kaart is een schematische zeeweg tussen de plaatsen die de bronnen noemen. Het is niet de gevaren koers.</li>
     <li>De documenten uit het VOC-archief zijn gezocht op de scheepsnaam binnen de jaren waarin het schip voer. Een ander schip met dezelfde naam komt dus mee. De transcripties zijn door een computer gemaakt en bevatten fouten.</li>
-    <li>De rijksmonumenten zijn met de hand aan een kamer toegewezen. Voor de kamer Rotterdam is nog niets gevonden.</li>
+    <li>De rijksmonumenten zijn met de hand aan een kamer toegewezen. Van de kamer Rotterdam staat geen gebouw meer overeind; het Oost-Indisch Huis aan de Boompjes ging in 1940 verloren.</li>
     <li>De objecten uit de Rijkscollectie zijn niet met deze schepen vervoerd. Ze komen uit dezelfde streek.</li>
     <li>De VOC was een koloniale onderneming. Deze schepen vervoerden ook soldaten, tot slaaf gemaakte mensen en geroofde goederen; de bronnen zijn vanuit de Compagnie geschreven.</li>
   </ul>
@@ -539,7 +539,7 @@
         <li><h3>Aan de wal</h3>
           ${s.kamer ? `<p>Uitgerust door de kamer ${esc(s.kamer)} van de VOC${stad !== s.kamer ? `, in ${esc(stad)}` : ""}.</p>` : `<p>De bronnen noemen geen kamer.</p>`}
           ${rm.map(m => `<div class="monument">${m.beeld ? `<img src="${esc(m.beeld)}" alt="" loading="lazy">` : "<span></span>"}<div><strong>${esc(m.naam)}</strong>${esc(m.adres)}. <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/${m.nr}">Rijksmonument ${m.nr}</a></div></div>`).join("")}
-          ${s.kamer && !rm.length ? `<p class="klein">Voor deze kamer is nog geen rijksmonument gevonden.</p>` : ""}
+          ${s.kamer && !rm.length ? (D.kamers[s.kamer] ? `<p>${esc(D.kamers[s.kamer].tekst)}</p><p class="klein">Volgens <a href="${esc(D.kamers[s.kamer].url)}">${esc(D.kamers[s.kamer].bron)}</a>.</p>` : `<p class="klein">Voor deze kamer is nog geen rijksmonument gevonden.</p>`) : ""}
         </li>
         <li><h3>Onderweg${s.reizen.length > 1 ? `, ${s.reizen.length} reizen tussen Nederland en Azië` : ""}</h3>${onderweg}${boeken}${streek}</li>
         ${aanBoord}

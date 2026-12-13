@@ -125,6 +125,8 @@ def beoordeel(m_van, m_tot, s):
     if m_tot >= lv and m_van <= lj + 1:
         return "hoog", "zinkjaar valt op de laatste reis"
     if m_tot - m_van <= 5 and verlieszin(s["teksten"], s["namen"], m_van, m_tot):
+        if lv > m_tot + 1:
+            return "middel", "DAS-tekst noemt het verlies, maar het schip vertrekt daarna nog op reis"
         return "hoog", "DAS-tekst noemt het verlies in het zinkjaar"
     if start is not None and m_tot >= start and m_van <= lj + 3:
         return "middel", "zinkjaar valt binnen de vaartijd, niet op de laatste reis"
@@ -190,6 +192,27 @@ def main():
             for x in hoog:
                 x["zekerheid"] = "middel"
                 x["toelichting"] = f"{len(hoog)} schepen passen op naam en jaar"
+
+    # Een schip vergaat een keer. Is een schip 'hoog' voor meer dan een vindplaats, dan blijft
+    # alleen de vindplaats waarvan DAS het verlies noemt; de andere worden 'middel'.
+    per_schip = defaultdict(list)
+    for x in rijen:
+        if x["zekerheid"] == "hoog":
+            per_schip[x["das_schip"]].append(x)
+    for xs in per_schip.values():
+        if len(xs) > 1:
+            met_zin = [x for x in xs if x["das_verlieszin"]]
+            for x in xs:
+                if x not in met_zin or len(met_zin) != 1:
+                    x["zekerheid"] = "middel"
+                    x["toelichting"] = "hetzelfde schip past ook op een andere vindplaats"
+
+    # Een eerder ingevulde beoordeling blijft staan.
+    if os.path.exists(a.uit):
+        with open(a.uit, encoding="utf-8-sig", newline="") as f:
+            oud = {(r["mass_uri"], r["das_schip"]): r.get("beoordeling", "") for r in csv.DictReader(f, delimiter=";")}
+        for x in rijen:
+            x["beoordeling"] = oud.get((x["mass_uri"], x["das_schip"]), "")
 
     volgorde = {"hoog": 0, "middel": 1, "laag": 2}
     rijen.sort(key=lambda x: (volgorde[x["zekerheid"]], x["mass_naam"]))

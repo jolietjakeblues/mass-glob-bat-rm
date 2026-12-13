@@ -3,10 +3,10 @@
 Een ontwerp voor een erfgoedsite die scheepswrakken verbindt met wat andere bronnen over
 hetzelfde schip weten. De site heeft twee ingangen:
 
-- **Schepen met een reis.** 540 schepen van de VOC, gevolgd van de kade tot de zeebodem:
+- **Schepen met een reis.** 536 schepen van de VOC, gevolgd van de kade tot de zeebodem:
   de kamer en haar rijksmonumenten, de reizen, de lading, de opvarenden, het vergaan en de
   documenten uit het VOC-archief.
-- **Wrakken zonder naam.** 241 wrakken in Nederland, met de opgravingsfoto's, het onderzoek
+- **Wrakken zonder naam.** 237 wrakken in Nederland, met de opgravingsfoto's, het onderzoek
   aan dierlijke en plantaardige resten, de registratie in Archis en de status als rijksmonument.
 
 Alle koppelingen zijn automatisch gemaakt en nog niet met de hand nagekeken. Dat staat ook
@@ -69,6 +69,12 @@ Nodig: Python 3 met `xlrd` (voor de Excel-export van de Boekhouder-Generaal).
 | 10 | `koppel_wrakmonumenten.py` | `model/wrakken_rijksmonument.csv` |
 | 11 | `build_site_data.py` | de definitieve `site/data.js` |
 
+## Nalopen
+
+`python controleer.py` loopt de gebouwde `site/data.js` na: schepen die aan twee wrakken hangen,
+reizen na het vergaan, dateringen die niet bij elkaar passen, en een steekproef van alle links.
+Met `--alles` test het elke link. Het script verandert niets.
+
 ## Koppeltabellen beoordelen
 
 Elke koppeling staat in een CSV met puntkomma's, met de kolommen `methode`, `zekerheid` en
@@ -97,6 +103,7 @@ script opnieuw draait. Draai daarna `build_site_data.py`.
 - De opvarenden zijn de mensen die aanmonsterden voor de laatste uitreis. Niet iedereen was
   nog aan boord toen het schip verging.
 - De objecten uit de Rijkscollectie zijn niet met deze schepen vervoerd; ze komen uit dezelfde streek.
-- Voor de kamer Rotterdam is geen rijksmonument gevonden.
+- Van de kamer Rotterdam staat geen gebouw meer overeind (Oost-Indisch Huis verwoest in 1940); de zin
+  daarover staat in `model/kamers_toelichting.csv`. Het zeemagazijn in Delfshaven hoort bij de kamer Delft.
 - De VOC was een koloniale onderneming. De schepen vervoerden ook soldaten, tot slaaf gemaakte
   mensen en geroofde goederen, en de bronnen zijn vanuit de Compagnie geschreven.
