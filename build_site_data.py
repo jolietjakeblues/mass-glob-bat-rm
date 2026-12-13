@@ -407,7 +407,8 @@ def main():
                         "aankomst": r["voyArrivalDateEDTF"], "naar": dplaats.get(r["voyArrivalPlaceID"], ""),
                         "url": r["url"]} for r in rz],
             "trajecten": trajecten, "lijnen": lijnen,
-            "brieven": brieven(sid), "opvarenden": opvarenden(reizen),
+            "brieven": brieven(sid), "opvarenden": opvarenden([{"nr": r["voyNumberDAS"], "heen": r["heenreis"] == "1",
+                                                              "vertrek": r["voyDepartureEDTF"]} for r in rz]),
             "lading": lading.get(sid, []), "lading_mogelijk": lading_mogelijk.get(sid, 0),
             "streken": streken_bij([(t["naar"]["lat"], t["naar"]["lon"]) for t in trajecten
                                     if t["naar"] and t["naar"]["lat"] is not None] + ([wrak] if wrak else []), koloniaal),
