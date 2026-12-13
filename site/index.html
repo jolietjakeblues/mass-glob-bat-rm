@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vergaan onderweg – VOC-schepen van de kade tot de zeebodem (ontwerp)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  /* Kleuren van de zeekaart: wit diep water, blauw ondiep, zeemgeel land, magenta voor aantekeningen. */
+  :root {
+    --diep: #f4f8f7;
+    --ondiep: #cfe3e8;
+    --land: #eadfb8;
+    --landrand: #b9a66a;
+    --inkt: #17313a;
+    --inkt-zacht: #4d6670;
+    --magenta: #a3195b;
+    --papier: #fbfcfa;
+    --lijn: #c5d3d4;
+    --tekst: "Gentium Book Plus", "Iowan Old Style", Georgia, serif;
+    --werk: "Archivo", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--diep); color: var(--inkt); font-family: var(--tekst); font-size: 17px; line-height: 1.55; }
+  a { color: var(--magenta); text-underline-offset: 0.15em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--magenta); outline-offset: 2px; }
+  button, input { font: inherit; color: inherit; }
+
+  .blad { display: grid; grid-template-columns: minmax(340px, 30rem) 1fr; grid-template-rows: auto 1fr auto; height: 100vh; }
+
+  /* Kop */
+  .kop { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 1.5rem; padding: 0.7rem 1.25rem; border-bottom: 1px solid var(--inkt); background: var(--papier); }
+  .kop h1 { font: italic 700 1.55rem/1 var(--tekst); margin: 0; letter-spacing: 0.005em; white-space: nowrap; }
+  .kop p { margin: 0; font-family: var(--werk); font-stretch: 88%; font-size: 0.9rem; color: var(--inkt-zacht); flex: 1; }
+  .zoek { display: flex; gap: 0.4rem; align-items: center; font-family: var(--werk); font-size: 0.9rem; }
+  .zoek input { width: 14rem; padding: 0.35rem 0.55rem; border: 1px solid var(--inkt); background: #fff; border-radius: 2px; }
+  .knop { font-family: var(--werk); font-size: 0.9rem; font-weight: 500; padding: 0.35rem 0.7rem; border: 1px solid var(--inkt); background: transparent; border-radius: 2px; cursor: pointer; }
+  .knop:hover { background: var(--inkt); color: var(--papier); }
+
+  /* Logboek: het schip */
+  .logboek { grid-row: 2 / 4; overflow-y: auto; padding: 1.5rem 1.5rem 2.5rem 1.25rem; background: var(--papier); border-right: 1px solid var(--inkt); }
+  .blader { display: flex; justify-content: space-between; font-family: var(--werk); font-size: 0.85rem; margin-bottom: 1.1rem; }
+  .blader button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--inkt-zacht); text-decoration: underline; text-underline-offset: 0.2em; }
+  .blader button:hover { color: var(--magenta); }
+  .scheepsnaam { font: italic 400 clamp(2.6rem, 4.6vw, 3.9rem)/0.95 var(--tekst); margin: 0 0 0.5rem; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+  .lot { font-size: 1.12rem; margin: 0 0 1.1rem; max-width: 34ch; }
+  .kenmerken { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; margin: 0 0 1.3rem; padding: 0.55rem 0; border-top: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); font-family: var(--werk); font-stretch: 88%; font-size: 0.88rem; }
+  .kenmerken div { display: flex; gap: 0.4rem; }
+  .kenmerken dt { color: var(--inkt-zacht); }
+  .kenmerken dd { margin: 0; font-weight: 600; }
+  figure { margin: 0 0 1.4rem; }
+  figure img { display: block; max-width: 100%; max-height: 15rem; border: 1px solid var(--lijn); }
+  figcaption { font-family: var(--werk); font-size: 0.78rem; color: var(--inkt-zacht); margin-top: 0.3rem; }
+
+  /* De vier stations van een schip: een echte volgorde, dus een doorlopende lijn met peilpunten. */
+  .stations { list-style: none; margin: 0; padding: 0; }
+  .stations > li { position: relative; padding: 0 0 1.5rem 1.6rem; border-left: 1.5px solid var(--inkt); margin-left: 0.3rem; }
+  .stations > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .stations > li::before { content: ""; position: absolute; left: -0.36rem; top: 0.38rem; width: 0.62rem; height: 0.62rem; border-radius: 50%; background: var(--papier); border: 1.5px solid var(--inkt); }
+  .stations > li.vergaan::before { background: var(--magenta); border-color: var(--magenta); }
+  .stations h3 { font: 600 0.95rem/1.3 var(--werk); margin: 0 0 0.3rem; }
+  .stations p { margin: 0 0 0.5rem; max-width: 46ch; }
+  .klein { font-family: var(--werk); font-size: 0.84rem; color: var(--inkt-zacht); line-height: 1.45; }
+  .trajecten { list-style: none; margin: 0 0 0.5rem; padding: 0; font-size: 0.98rem; }
+  .trajecten li { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; padding: 0.22rem 0; border-bottom: 1px dotted var(--lijn); }
+  .trajecten .water { font-style: italic; }
+  .trajecten time { font-family: var(--werk); font-size: 0.82rem; color: var(--inkt-zacht); white-space: nowrap; align-self: center; }
+  blockquote { margin: 0 0 0.6rem; padding: 0 0 0 0.8rem; border-left: 3px solid var(--magenta); font-style: italic; max-width: 44ch; }
+  .monument { padding: 0.5rem 0.7rem; background: #f4efd9; border: 1px solid var(--landrand); margin-bottom: 0.5rem; font-family: var(--werk); font-size: 0.88rem; line-height: 1.4; }
+  .monument strong { display: block; font-weight: 600; }
+  .bronnen { list-style: none; padding: 0; margin: 0 0 0.6rem; font-family: var(--werk); font-size: 0.88rem; }
+  .bronnen li { padding: 0.12rem 0; }
+
+  /* Kaart */
+  .kaart { position: relative; min-height: 0; overflow: hidden; background: var(--diep); }
+  .kaart svg { display: block; width: 100%; height: 100%; cursor: grab; }
+  .kaart svg:active { cursor: grabbing; }
+  .raster { fill: none; stroke: #dbe6e6; stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+  .plat { fill: none; stroke: var(--ondiep); stroke-width: 9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .wal { fill: var(--land); stroke: var(--landrand); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+  .wrak-los { fill: none; stroke: var(--inkt); stroke-width: 0.7; opacity: 0.4; vector-effect: non-scaling-stroke; }
+  .wrak { fill: var(--magenta); stroke: var(--diep); stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .wrak:hover { fill: var(--inkt); }
+  .koers { fill: none; stroke: var(--magenta); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .aanloop { fill: var(--papier); stroke: var(--inkt); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .kruis { stroke: var(--magenta); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .kruis-rand { stroke: var(--diep); stroke-width: 5.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .naam-land, .naam-water { paint-order: stroke; stroke: var(--diep); stroke-width: 3.5px; stroke-linejoin: round; fill: var(--inkt); pointer-events: none; }
+  .naam-land { font-family: var(--werk); font-weight: 600; font-stretch: 88%; }
+  .naam-water { font-family: var(--tekst); font-style: italic; fill: #5f8791; stroke: none; letter-spacing: 0.12em; }
+  .naam-wrak { font-family: var(--tekst); font-style: italic; font-weight: 700; fill: var(--magenta); }
+  .legenda { position: absolute; right: 0.9rem; top: 0.8rem; padding: 0.55rem 0.75rem; background: rgba(251, 252, 250, 0.93); border: 1px solid var(--inkt); font-family: var(--werk); font-size: 0.8rem; line-height: 1.5; }
+  .legenda span { display: flex; align-items: center; gap: 0.5rem; }
+  .legenda svg { width: 22px; height: 12px; flex: none; cursor: default; }
+  .heel { position: absolute; left: 0.9rem; top: 0.8rem; background: rgba(251, 252, 250, 0.93); }
+  .melding { position: absolute; left: 0.9rem; bottom: 0.8rem; margin: 0; padding: 0.4rem 0.65rem; background: rgba(251, 252, 250, 0.93); border: 1px solid var(--inkt); font-family: var(--werk); font-size: 0.82rem; max-width: 30rem; }
+  .melding:empty { display: none; }
+
+  /* Jaarstrook */
+  .jaren { border-top: 1px solid var(--inkt); background: var(--papier); padding: 0.5rem 1.25rem 0.35rem; }
+  .jaren h2 { font: 600 0.85rem/1.2 var(--werk); margin: 0 0 0.1rem; }
+  .jaren h2 span { font-weight: 400; color: var(--inkt-zacht); }
+  .jaren svg { display: block; width: 100%; height: 104px; }
+  .jaren .stip { fill: var(--inkt); opacity: 0.55; cursor: pointer; }
+  .jaren .stip:hover, .jaren .stip.gekozen { fill: var(--magenta); opacity: 1; }
+  .jaren .as text { font-family: var(--werk); font-size: 11px; fill: var(--inkt-zacht); }
+  .jaren .as line { stroke: var(--inkt); stroke-width: 1; }
+
+  /* Venster over de bronnen */
+  dialog { max-width: 44rem; width: calc(100% - 2rem); border: 1px solid var(--inkt); background: var(--papier); color: var(--inkt); padding: 1.6rem 1.8rem; }
+  dialog::backdrop { background: rgba(23, 49, 58, 0.45); }
+  dialog h2 { font: italic 400 2rem/1.1 var(--tekst); margin: 0 0 0.8rem; }
+  dialog h3 { font: 600 0.95rem/1.3 var(--werk); margin: 1.1rem 0 0.2rem; }
+  dialog p, dialog li { max-width: 62ch; margin-top: 0; }
+  dialog table { border-collapse: collapse; font-family: var(--werk); font-size: 0.88rem; margin: 0.4rem 0 0.8rem; }
+  dialog th, dialog td { text-align: left; padding: 0.3rem 1rem 0.3rem 0; border-bottom: 1px solid var(--lijn); vertical-align: top; }
+  dialog th { font-weight: 600; }
+
+  @media (max-width: 860px) {
+    .blad { display: flex; flex-direction: column; height: auto; }
+    .kaart { order: 1; }
+    .jaren { order: 2; }
+    .logboek { order: 3; }
+    .kop { flex-wrap: wrap; gap: 0.5rem 1rem; }
+    .kop p { flex-basis: 100%; order: 3; }
+    .kaart { height: 62vh; border-bottom: 1px solid var(--inkt); }
+    .logboek { border-right: 0; overflow: visible; }
+    .zoek input { width: 10rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="blad">
+  <header class="kop">
+    <h1>Vergaan onderweg</h1>
+    <p id="ondertitel"></p>
+    <form class="zoek" id="zoekform">
+      <label for="zoek">Zoek een schip</label>
+      <input id="zoek" list="namen" autocomplete="off" placeholder="Batavia">
+      <datalist id="namen"></datalist>
+    </form>
+    <button class="knop" id="open-bronnen" type="button">Over de bronnen</button>
+  </header>
+
+  <main class="logboek" id="logboek" aria-live="polite"></main>
+
+  <section class="kaart" aria-label="Kaart met wrakken en de reis van het gekozen schip">
+    <svg id="kaart" role="img" aria-label="Zeekaart van Europa tot Azië"></svg>
+    <button class="knop heel" id="heel" type="button">Hele kaart</button>
+    <div class="legenda" aria-hidden="true">
+      <span><svg viewBox="0 0 22 12"><line x1="1" y1="6" x2="21" y2="6" stroke="#a3195b" stroke-width="2"/></svg>reis van het gekozen schip (schematisch)</span>
+      <span><svg viewBox="0 0 22 12"><circle cx="11" cy="6" r="3.2" fill="#a3195b"/></svg>wrak, gekoppeld aan een VOC-schip</span>
+      <span><svg viewBox="0 0 22 12"><circle cx="11" cy="6" r="2.6" fill="none" stroke="#17313a" opacity=".5"/></svg>ander wrak uit 1595–1800</span>
+    </div>
+    <p class="melding" id="melding"></p>
+  </section>
+
+  <section class="jaren" aria-label="Jaarstrook">
+    <h2>Vergaan per jaar <span id="jaartekst"></span></h2>
+    <svg id="jaren"></svg>
+  </section>
+</div>
+
+<dialog id="bronnen">
+  <h2>Over de bronnen</h2>
+  <p>Dit is een ontwerp met echte gegevens. Het verbindt vier open bronnen rond één schip: waar het werd uitgerust, welke reis het maakte, waar het verging en wat erover is vastgelegd.</p>
+  <table>
+    <tr><th>Bron</th><th>Wat het levert</th><th>Licentie</th></tr>
+    <tr><td><a href="https://mass.cultureelerfgoed.nl/">MaSS</a>, Rijksdienst voor het Cultureel Erfgoed</td><td>Het wrak: plaats, jaar, verhaal en beeld</td><td>CC BY-SA 4.0</td></tr>
+    <tr><td><a href="https://globalise.nl/">GLOBALISE</a>, Huygens Instituut</td><td>Het schip, de trajecten en de plaatsen met coördinaten</td><td>CC BY 4.0</td></tr>
+    <tr><td><a href="https://doi.org/10.34894/RJ7UEA">Dutch-Asiatic Shipping</a>, verrijkte set (Petram 2026)</td><td>Reizen, kamer, bouwjaar en de zin over het verlies</td><td>CC BY 4.0</td></tr>
+    <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/">Rijksmonumentenregister</a>, RCE</td><td>Gebouwen van de VOC aan de wal</td><td>CC0 / CC BY</td></tr>
+  </table>
+  <h3>Wat je moet weten</h3>
+  <ul>
+    <li>De koppeling tussen wrak en schip is automatisch gemaakt op naam en jaar en is nog niet met de hand nagekeken.</li>
+    <li>De lijn op de kaart is een schematische zeeweg tussen de plaatsen die de bronnen noemen. Het is niet de gevaren koers.</li>
+    <li>Maar drie rijksmonumenten noemen de VOC in hun omschrijving. Voor Amsterdam, Hoorn en Rotterdam is nog niets gekoppeld.</li>
+    <li>De VOC was een koloniale onderneming. Deze schepen vervoerden ook soldaten, tot slaaf gemaakte mensen en geroofde goederen; de bronnen zijn vanuit de Compagnie geschreven.</li>
+  </ul>
+  <form method="dialog"><button class="knop">Sluiten</button></form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  const D = window.DATA;
+  const schepen = D.schepen;
+  const opId = new Map(schepen.map(s => [s.id, s]));
+  const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+  const KAMERSTAD = { Zeeland: "Middelburg" };
+  const rustig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let gekozen = null;
+
+  const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function datum(iso) {
+    const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(iso || "");
+    if (!m) return "";
+    if (m[3]) return `${+m[3]} ${MAANDEN[+m[2] - 1]} ${m[1]}`;
+    if (m[2]) return `${MAANDEN[+m[2] - 1]} ${m[1]}`;
+    return m[1];
+  }
+
+  document.getElementById("ondertitel").textContent =
+    `${D.stand.gekoppeld} schepen van de VOC, gevolgd van de kade tot de zeebodem`;
+  document.getElementById("namen").innerHTML =
+    schepen.map(s => `<option value="${esc(s.naam)} (${s.jaar})">`).join("");
+
+  /* ---------- Kaart ---------- */
+  const svg = d3.select("#kaart");
+  const laag = svg.append("g");
+  const gRaster = laag.append("path").attr("class", "raster");
+  const gPlat = laag.append("path").attr("class", "plat");
+  const gWal = laag.append("path").attr("class", "wal");
+  const gZee = laag.append("g");
+  const gLos = laag.append("g");
+  const gWrak = laag.append("g");
+  const gReis = laag.append("g");
+  const projectie = d3.geoMercator().rotate([-45, 0]);
+  const pad = d3.geoPath(projectie);
+  let land = null, k = 1, breedte = 0, hoogte = 0;
+  const xy = (lat, lon) => projectie([lon, lat]);
+
+  const ZEEEN = [["Atlantische Oceaan", -8, -14], ["Indische Oceaan", -24, 78], ["Noordzee", 56.3, 3.2]];
+
+  const zoom = d3.zoom().scaleExtent([1, 60]).on("zoom", e => {
+    k = e.transform.k;
+    laag.attr("transform", e.transform);
+    schaal();
+  });
+  svg.call(zoom);
+
+  function schaal() {
+    gLos.selectAll("circle").attr("r", 2.2 / k);
+    gWrak.selectAll("circle").attr("r", 3.4 / k);
+    gReis.selectAll("circle").attr("r", 4 / k);
+    gReis.selectAll("text.naam-land").attr("font-size", 12.5 / k).attr("dy", -9 / k);
+    gReis.selectAll("text.naam-wrak").attr("font-size", 17 / k).attr("dy", 22 / k);
+    gReis.selectAll("g.merk").attr("transform", function () { return `translate(${this.dataset.x},${this.dataset.y}) scale(${1 / k})`; });
+    gZee.selectAll("text").attr("font-size", Math.max(13, 17 - k) / Math.sqrt(k)).attr("opacity", k > 14 ? 0 : 1);
+  }
+
+  function tekenKaart() {
+    const vak = svg.node().getBoundingClientRect();
+    breedte = vak.width; hoogte = vak.height;
+    svg.attr("viewBox", `0 0 ${breedte} ${hoogte}`);
+    projectie.fitExtent([[10, 10], [breedte - 10, hoogte - 10]], { type: "MultiPoint", coordinates: [[-48, 60], [142, -46]] });
+    gRaster.attr("d", pad(d3.geoGraticule().step([15, 15])()));
+    if (land) { gPlat.attr("d", pad(land)); gWal.attr("d", pad(land)); }
+    gZee.selectAll("text").data(ZEEEN).join("text").attr("class", "naam-water").attr("text-anchor", "middle")
+      .attr("x", d => xy(d[1], d[2])[0]).attr("y", d => xy(d[1], d[2])[1]).text(d => d[0]);
+    gLos.selectAll("circle").data(D.overig).join("circle").attr("class", "wrak-los")
+      .attr("cx", d => xy(d[3], d[4])[0]).attr("cy", d => xy(d[3], d[4])[1])
+      .selectAll("title").data(d => [d]).join("title").text(d => `${d[1]} (${d[2]})`);
+    gWrak.selectAll("circle").data(schepen.filter(s => s.lat != null)).join("circle").attr("class", "wrak")
+      .attr("cx", d => xy(d.lat, d.lon)[0]).attr("cy", d => xy(d.lat, d.lon)[1])
+      .on("click", (e, d) => kies(d.id))
+      .selectAll("title").data(d => [d]).join("title").text(d => `${d.naam} (${d.jaar})`);
+    svg.call(zoom.transform, d3.zoomIdentity);
+    if (gekozen) tekenReis(gekozen, false);
+    schaal();
+  }
+
+  function tekenReis(s, beweeg, inzoomen = beweeg) {
+    gReis.selectAll("*").remove();
+    const lijn = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
+    const punten = [];
+    const perStuk = Math.min(600, 1800 / Math.max(s.lijnen.length, 1));   // samen hooguit 1,8 s
+    s.lijnen.forEach((l, i) => {
+      const pts = l.p.map(p => xy(p[0], p[1]));
+      punten.push(...pts);
+      const p = gReis.append("path").attr("class", "koers").attr("d", lijn(pts));
+      if (beweeg && !rustig) {
+        const len = p.node().getTotalLength();
+        p.attr("stroke-dasharray", len).attr("stroke-dashoffset", len)
+          .transition().delay(500 + i * perStuk).duration(perStuk).ease(d3.easeLinear).attr("stroke-dashoffset", 0)
+          .on("end", function () { d3.select(this).attr("stroke-dasharray", null); });
+      }
+    });
+    const gezien = new Set();
+    s.trajecten.forEach(t => [t.van, t.naar].forEach(pl => {
+      if (!pl || pl.lat == null || gezien.has(pl.naam)) return;
+      gezien.add(pl.naam);
+      const [x, y] = xy(pl.lat, pl.lon);
+      gReis.append("circle").attr("class", "aanloop").attr("cx", x).attr("cy", y);
+      gReis.append("text").attr("class", "naam-land").attr("text-anchor", "middle").attr("x", x).attr("y", y).text(pl.naam);
+    }));
+    if (s.lat != null) {
+      const [x, y] = xy(s.lat, s.lon);
+      punten.push([x, y]);
+      const m = gReis.append("g").attr("class", "merk").attr("data-x", x).attr("data-y", y);
+      [["kruis-rand"], ["kruis"]].forEach(([c]) => {
+        m.append("line").attr("class", c).attr("x1", -7).attr("y1", -7).attr("x2", 7).attr("y2", 7);
+        m.append("line").attr("class", c).attr("x1", -7).attr("y1", 7).attr("x2", 7).attr("y2", -7);
+      });
+      gReis.append("text").attr("class", "naam-water naam-wrak").attr("text-anchor", "middle").attr("x", x).attr("y", y)
+        .style("letter-spacing", "0").style("stroke", "var(--diep)").style("stroke-width", "4px").text(s.naam);
+    }
+    document.getElementById("melding").textContent =
+      s.lat == null ? "MaSS geeft voor dit wrak geen plaats; het staat niet op de kaart."
+      : !s.lijnen.length ? "Voor dit schip is nog geen reis getekend." : "";
+    if (inzoomen && punten.length) {
+      const [x0, x1] = d3.extent(punten, p => p[0]), [y0, y1] = d3.extent(punten, p => p[1]);
+      const marge = 70;
+      const s2 = Math.min(40, Math.min((breedte - 2 * marge) / Math.max(x1 - x0, 1), (hoogte - 2 * marge) / Math.max(y1 - y0, 1)));
+      const z = Math.max(1, punten.length === 1 ? 6 : s2);
+      const t = d3.zoomIdentity.translate(breedte / 2, hoogte / 2).scale(z).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+      svg.transition().duration(rustig ? 0 : 650).call(zoom.transform, t);
+    }
+    schaal();
+  }
+
+  /* ---------- Jaarstrook ---------- */
+  const jsvg = d3.select("#jaren");
+  function tekenJaren() {
+    const w = jsvg.node().getBoundingClientRect().width, h = 104, onder = 18;
+    jsvg.attr("viewBox", `0 0 ${w} ${h}`);
+    const x = d3.scaleLinear().domain([1595, 1800]).range([8, w - 8]);
+    const stap = Math.min(5.2, (w - 16) / 205);
+    const r = Math.max(1.4, stap / 2 - 0.35);
+    const perJaar = d3.group(schepen.filter(s => s.jaar), s => s.jaar);
+    const hoogst = d3.max(perJaar.values(), v => v.length);
+    const dy = Math.min(2 * r + 0.7, (h - onder - 6) / hoogst);
+    const stippen = [];
+    perJaar.forEach((lijst, jaar) => lijst.forEach((s, i) => stippen.push({ s, x: x(jaar), y: h - onder - 4 - i * dy })));
+    jsvg.selectAll("*").remove();
+    const as = jsvg.append("g").attr("class", "as");
+    as.append("line").attr("x1", 8).attr("x2", w - 8).attr("y1", h - onder).attr("y2", h - onder);
+    d3.range(1600, 1801, w < 700 ? 50 : 25).forEach(j => {
+      as.append("line").attr("x1", x(j)).attr("x2", x(j)).attr("y1", h - onder).attr("y2", h - onder + 4);
+      as.append("text").attr("x", x(j)).attr("y", h - 3).attr("text-anchor", "middle").text(j);
+    });
+    jsvg.append("g").selectAll("circle").data(stippen).join("circle").attr("class", "stip")
+      .classed("gekozen", d => gekozen && d.s.id === gekozen.id)
+      .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", r)
+      .on("click", (e, d) => kies(d.s.id))
+      .append("title").text(d => `${d.s.naam} (${d.s.jaar})`);
+  }
+
+  /* ---------- Logboek ---------- */
+  function logboek(s) {
+    const i = schepen.indexOf(s);
+    const vorige = schepen[i - 1], volgende = schepen[i + 1];
+    const stad = KAMERSTAD[s.kamer] || s.kamer;
+    const rm = D.rijksmonumenten[s.kamer] || [];
+    const kenm = [["type", s.type], ["tonnage", s.last], ["gebouwd", s.bouwjaar], ["kamer", s.kamer]]
+      .filter(x => x[1]).map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join("");
+    const waar = s.locatie ? ` bij ${esc(s.locatie)}` : "";
+    const wanneer = s.datum && /^\d{4}-\d{2}-\d{2}$/.test(s.datum) ? `op ${datum(s.datum)}` : `in ${s.jaar}`;
+
+    let onderweg;
+    if (s.trajecten.length) {
+      onderweg = `<ul class="trajecten">` + s.trajecten.map(t => `<li><span>${esc(t.van ? t.van.naam : "onbekend")} naar ${
+        t.naar ? esc(t.naar.naam) : `<span class="water">${t.slot ? "niet aangekomen" : "bestemming onbekend"}</span>`}</span><time>${datum(t.vertrek)}${t.aankomst ? " – " + datum(t.aankomst) : ""}</time></li>`).join("") + `</ul>
+        <p class="klein">Trajecten uit GLOBALISE. De lijn op de kaart is een schematische zeeweg.</p>`;
+    } else if (s.reizen.length) {
+      onderweg = `<ul class="trajecten">` + s.reizen.map(r => `<li><span>${esc(r.van || "onbekend")} naar ${
+        r.naar ? esc(r.naar) : `<span class="water">niet aangekomen</span>`}</span><time>${datum(r.vertrek)}${r.aankomst ? " – " + datum(r.aankomst) : ""}</time></li>`).join("") + `</ul>
+        <p class="klein">Reizen uit Dutch-Asiatic Shipping. De trajecten van dit schip zijn nog niet opgehaald bij GLOBALISE.</p>`;
+    } else {
+      onderweg = `<p class="klein">De bronnen noemen geen reis.</p>`;
+    }
+    const aantal = s.reizen.length;
+
+    document.getElementById("logboek").innerHTML = `
+      <nav class="blader" aria-label="Bladeren op jaar">
+        ${vorige ? `<button type="button" data-id="${vorige.id}">Eerder: ${esc(vorige.naam)} (${vorige.jaar})</button>` : "<span></span>"}
+        ${volgende ? `<button type="button" data-id="${volgende.id}">Later: ${esc(volgende.naam)} (${volgende.jaar})</button>` : "<span></span>"}
+      </nav>
+      <h2 class="scheepsnaam">${esc(s.naam)}</h2>
+      <p class="lot">Vergaan ${wanneer}${waar}.</p>
+      ${kenm ? `<dl class="kenmerken">${kenm}</dl>` : ""}
+      ${s.beeld ? `<figure><img src="${esc(s.beeld)}" alt="Afbeelding bij ${esc(s.naam)} uit MaSS" loading="lazy"><figcaption>Beeld uit MaSS</figcaption></figure>` : ""}
+      <ol class="stations">
+        <li><h3>Aan de wal</h3>
+          ${s.kamer ? `<p>Uitgerust door de kamer ${esc(s.kamer)} van de VOC${stad !== s.kamer ? `, in ${esc(stad)}` : ""}.</p>` : `<p>De bronnen noemen geen kamer.</p>`}
+          ${rm.map(m => `<div class="monument"><strong>${esc(m.naam)}</strong>${esc(m.adres)}. <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/${m.nr}">Rijksmonument ${m.nr}</a></div>`).join("")}
+          ${s.kamer && !rm.length ? `<p class="klein">Voor deze kamer is nog geen rijksmonument gekoppeld.</p>` : ""}
+        </li>
+        <li><h3>Onderweg${aantal > 1 ? `, ${aantal} reizen tussen Nederland en Azië` : ""}</h3>${onderweg}</li>
+        <li class="vergaan"><h3>Vergaan</h3>
+          ${s.verlies ? `<blockquote lang="en">${esc(s.verlies)}</blockquote><p class="klein">Uit Dutch-Asiatic Shipping.</p>` : ""}
+          ${s.tekst ? `<p>${esc(s.tekst)}</p>` : ""}
+          <p><a href="https://mass.cultureelerfgoed.nl/${esc(s.id)}">Lees het hele verhaal op MaSS</a>${s.auteur ? `<span class="klein"> door ${esc(s.auteur)}</span>` : ""}</p>
+        </li>
+        <li><h3>In de bronnen</h3>
+          <ul class="bronnen">
+            <li><a href="https://mass.cultureelerfgoed.nl/id/${esc(s.id)}">Het wrak in MaSS</a></li>
+            <li><a href="https://id.globalise.nl/hdl:20.500.14722/ship:${esc(s.das)}">Het schip in GLOBALISE</a></li>
+            ${s.reizen.map(r => `<li><a href="${esc(r.url)}">Reis ${esc(r.nr)} in Dutch-Asiatic Shipping</a></li>`).join("")}
+          </ul>
+          <p class="klein">Wrak en schip zijn automatisch gekoppeld: ${esc(s.methode)}. Nog niet met de hand nagekeken.</p>
+        </li>
+      </ol>`;
+    document.getElementById("logboek").scrollTop = 0;
+  }
+
+  function kies(id, beweeg = true) {
+    const s = opId.get(String(id));
+    if (!s) return;
+    gekozen = s;
+    logboek(s);
+    tekenReis(s, beweeg);
+    jsvg.selectAll(".stip").classed("gekozen", d => d.s.id === s.id);
+    document.getElementById("jaartekst").textContent = `– ${s.naam}, ${s.jaar}`;
+    history.replaceState(null, "", "#" + s.id);
+  }
+
+  document.getElementById("logboek").addEventListener("click", e => {
+    const b = e.target.closest("button[data-id]");
+    if (b) kies(b.dataset.id);
+  });
+  document.getElementById("zoekform").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = document.getElementById("zoek").value.trim().toLowerCase();
+    if (!q) return;
+    const s = schepen.find(x => `${x.naam} (${x.jaar})`.toLowerCase() === q)
+      || schepen.find(x => x.naam.toLowerCase() === q)
+      || schepen.find(x => x.naam.toLowerCase().includes(q));
+    if (s) { kies(s.id); document.getElementById("zoek").value = ""; }
+    else document.getElementById("melding").textContent = `Geen schip gevonden met “${document.getElementById("zoek").value}”. Probeer een deel van de naam.`;
+  });
+  document.getElementById("zoek").addEventListener("change", () => document.getElementById("zoekform").requestSubmit());
+  document.getElementById("heel").addEventListener("click", () => svg.transition().duration(rustig ? 0 : 500).call(zoom.transform, d3.zoomIdentity));
+  document.getElementById("open-bronnen").addEventListener("click", () => document.getElementById("bronnen").showModal());
+
+  let wacht;
+  new ResizeObserver(() => { clearTimeout(wacht); wacht = setTimeout(() => { tekenKaart(); tekenJaren(); }, 120); })
+    .observe(document.querySelector(".kaart"));
+
+  const start = opId.has(location.hash.slice(1)) ? location.hash.slice(1) : "133";
+  tekenKaart(); tekenJaren();
+  kies(start, false);
+  fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/land-50m.json").then(r => r.json()).then(w => {
+    land = topojson.feature(w, w.objects.land);
+    gPlat.attr("d", pad(land)); gWal.attr("d", pad(land));
+    tekenReis(gekozen, false);
+  }).catch(() => { document.getElementById("melding").textContent = "De kustlijn kon niet worden geladen. Wrakken en reizen staan wel op de kaart."; });
+})();
+</script>
+</body>
+</html>

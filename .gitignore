@@ -1,0 +1,9 @@
+# Opgehaalde brongegevens; opnieuw te maken met fetch_globalise.py
+data/
+
+# Logbestanden
+fetch_globalise.log
+*.log
+
+# Lokale instellingen van Claude
+.claude/
