@@ -14,7 +14,7 @@ in de site zelf.
 
 ## Bekijken
 
-De site is statisch: `site/index.html`, `site/about.html` en `site/data.js`.
+De site is statisch: `site/index.html`, `site/about.html`, `site/data.js` en `site/opvarenden.js`.
 
 ```
 python -m http.server 8765 --directory site
@@ -22,6 +22,20 @@ python -m http.server 8765 --directory site
 
 Open daarna `http://localhost:8765/`. De kaart en de lettertypen komen van een CDN, dus er
 is een internetverbinding nodig.
+
+## Gebruiken
+
+- **Ingang kiezen.** Bovenaan wissel je tussen "Schepen met een reis" en "Wrakken zonder naam".
+- **Zoeken.** Typ een scheepsnaam, of in de ingang met schepen de naam van een opvarende. Bij
+  een scheepsnaam ga je naar het schip. Anders krijg je een lijst met schepen en opvarenden;
+  een klik op een persoon opent het schip met die persoon aangewezen in de namenlijst.
+- **Kaart en grafiek.** Een klik op een stip kiest dat schip of wrak. Met "Eerder" en "Later"
+  blader je op jaar. De knoppen + en − zoomen; op een telefoon schuif je de kaart met twee vingers.
+- **Lezen.** De tekst volgt het schip: aan de wal, onderweg, aan boord, vergaan, in de brieven.
+  Lange lijsten (alle namen, literatuur, de voorgeschreven route) klappen uit.
+- **Delen.** Het adres in de adresbalk wijst naar het gekozen schip of wrak.
+- **Bronnen.** "Over de bronnen" toont alle bronnen met hun licentie; "Over deze site" legt uit
+  wat je ziet en wat je erover moet weten.
 
 ## Bronnen
 
@@ -33,8 +47,9 @@ is een internetverbinding nodig.
 | [MaSS](https://mass.cultureelerfgoed.nl/), Rijksdienst voor het Cultureel Erfgoed | Het wrak: plaats, jaar, verhaal, beeld | CC BY-SA 4.0 |
 | [GLOBALISE](https://globalise.nl/), Huygens Instituut | Schip, trajecten, plaatsen, documenten uit het VOC-archief | CC BY 4.0, transcripties CC0 |
 | [Dutch-Asiatic Shipping, verrijkte set](https://doi.org/10.34894/RJ7UEA) (Petram 2026) | Reizen, kamer, bouwjaar, de zin over het verlies | CC BY 4.0 |
+| [Dutch-Asiatic Shipping, deel I](https://resources.huygens.knaw.nl/retroapp/service_das/GS165/html/das_gs165_062.html) (Bruijn, Gaastra en Schöffer 1987) | Uitvaartvloten, het wagenspoor en de Brouwerroute | geciteerd |
 | [Boekhouder-Generaal Batavia](https://bgb.huygens.knaw.nl/), Huygens Instituut | Lading per reis in de achttiende eeuw | niet vermeld |
-| [Dutch Ships and Sailors](https://semanticweb.cs.vu.nl/dss/home), VU Amsterdam (VOC Opvarenden, Nationaal Archief) | Opvarenden van de laatste uitreis, vanaf ongeveer 1700 | niet vermeld |
+| [Dutch Ships and Sailors](https://semanticweb.cs.vu.nl/dss/home), VU Amsterdam (VOC Opvarenden, Nationaal Archief) | Opvarenden van de laatste uitreis, vanaf ongeveer 1700, met naam | CC0, [bij DANS](https://doi.org/10.17026/DANS-Z57-KFKQ) |
 | [Museum Batavialand](https://www.batavialand.nl/), via Collectie Nederland | Opgravingsfoto's van de maritieme rijkscollectie | CC BY-SA 3.0 |
 | [BoneInfo](https://linkeddata.cultureelerfgoed.nl/archeozoologie/boneinfo) en [RADAR](https://linkeddata.cultureelerfgoed.nl/archeobotanie/radar) | Onderzoek aan dierlijke en plantaardige resten uit wrakken | zie de datasets |
 | [Cultuurhistorische objecten](https://linkeddata.cultureelerfgoed.nl/rce/cho), RCE | Rijksmonumenten, en vondstlocaties, terreinen en complexen uit Archis | zie de dataset |
@@ -70,10 +85,13 @@ Nodig: Python 3 met `xlrd` (voor de Excel-export van de Boekhouder-Generaal).
 | 8 | `maak_rijksmonumenten.py` | `model/rijksmonumenten_voc.csv`: monumenten per kamer |
 | 9 | `koppel_wrakken.py` | `model/wrakken_onderzoek.csv` en `model/wrakken_cho.csv` |
 | 10 | `koppel_wrakmonumenten.py` | `model/wrakken_rijksmonument.csv` |
-| 11 | `build_site_data.py` | de definitieve `site/data.js` |
+| 11 | `fetch_verrijking.py` | `data/verrijking/` en `model/literatuur.csv`: foto's, museum, literatuur, kaart |
+| 12 | `build_site_data.py` | de definitieve `site/data.js`, `site/opvarenden.js` en `site/stand.js` |
 
 ## Wat er naast de pagina's staat
 
+- `site/opvarenden.js`: de namen van de opvarenden per reis; `build_site_data.py` schrijft dit
+  bestand mee. Het laadt pas als iemand een namenlijst opent of op een naam zoekt.
 - `site/stand.js`: de aantallen voor de pagina 'Over deze site'; `build_site_data.py` schrijft dit bestand mee.
 - `site/favicon.svg`, `site/apple-touch-icon.png` en `site/og.png`: pictogram en het beeld bij delen.
 - `404.html` en `sitemap.xml` in de hoofdmap, voor GitHub Pages. De adressen daarin en in de
@@ -100,6 +118,13 @@ script opnieuw draait. Draai daarna `build_site_data.py`.
 | `model/wrakken_onderzoek.csv` | BoneInfo en RADAR ↔ wrak | naam of kavelcode gelijk, binnen 5 km |
 | `model/wrakken_cho.csv` | Archis ↔ wrak | de kavelcode komt bij één wrak voor |
 | `model/wrakken_rijksmonument.csv` | rijksmonument ↔ wrak | het wrak ligt in het terrein, of de omschrijving noemt het |
+| `model/literatuur.csv` | boek of artikel ↔ monument, wrak of schip | de titel of de catalogus noemt het zelf |
+| `model/rijksmuseum_wrakken.csv` | Rijksmuseum ↔ wrak | vaste lijst van vijf schepen, met de hand gekozen |
+| `model/oorzaak_vergaan.csv` | oorzaak ↔ schip | een trefwoord in de verlieszin; `nee` haalt de oorzaak weg |
+
+Drie tabellen zijn geen koppeling maar een lijst die je kunt aanpassen: `model/oorlogen.csv`
+(de grijze banden in de grafiek), `model/uitvaartvloten.csv` (de maanden per vloot) en
+`model/kamers_toelichting.csv` (de zin bij een kamer zonder bewaard gebouw).
 
 ## Wat je moet weten
 
@@ -110,6 +135,9 @@ script opnieuw draait. Draai daarna `build_site_data.py`.
   schip met dezelfde naam komt mee. De transcripties zijn door een computer gemaakt.
 - Lading en opvarenden bestaan alleen voor de achttiende eeuw. Vroege schepen, zoals de
   Batavia, hebben die blokken niet.
+- De namen van de opvarenden (45.688 op 179 schepen) staan in `site/opvarenden.js`. Dat bestand
+  laadt pas als iemand een namenlijst opent of op een naam zoekt. De spelling is die van het
+  soldijboek; varianten zijn niet gelijkgetrokken.
 - De opvarenden zijn de mensen die aanmonsterden voor de laatste uitreis. Niet iedereen was
   nog aan boord toen het schip verging.
 - De objecten uit de Rijkscollectie zijn niet met deze schepen vervoerd; ze komen uit dezelfde streek.
@@ -147,3 +175,25 @@ Wikidata en Wikimedia Commons worden niet gebruikt.
   (Bruijn, Gaastra en Schöffer, Dutch-Asiatic Shipping I, p. 62).
 - **Reisduur**: uit de data van vertrek, Kaap en aankomst in DAS, met de mediaan van alle reizen ernaast.
 - **Route**: een geschetste stippellijn met het wagenspoor en de Brouwerroute (idem, p. 65-70).
+
+## Dank
+
+Deze site bestaat dankzij het werk van anderen. Dank aan:
+
+- **Victor de Boer** (Vrije Universiteit Amsterdam) en de makers van
+  [Dutch Ships and Sailors](https://doi.org/10.17026/DANS-ZVJ-DFJ7), voor de opvarenden als
+  linked data en voor het meedenken over hergebruik. En aan Van Velzen en Gaastra, die de
+  VOC Opvarenden uit de soldijboeken samenstelden.
+- **Lodewijk Petram** (Huygens Instituut), voor de
+  [verrijkte set van Dutch-Asiatic Shipping](https://doi.org/10.34894/RJ7UEA), en Bruijn, Gaastra
+  en Schöffer, van wie het register en de inleiding zijn waarop alles hier steunt.
+- De teams van **GLOBALISE** en de **Boekhouder-Generaal Batavia** bij het Huygens Instituut.
+- De **Rijksdienst voor het Cultureel Erfgoed**, voor MaSS, de Beeldbank, de bibliotheek en de
+  linked data over monumenten, archeologie, BoneInfo, RADAR en objecten uit een koloniale
+  context. En iedereen die wrakken in MaSS heeft beschreven.
+- **Museum Batavialand**, het **Rijksmuseum** en het **Nationaal Archief**, voor beeld dat vrij
+  te gebruiken is.
+- **DANS** en **DataverseNL**, die de datasets bewaren en vindbaar houden.
+
+Ontbreekt er iemand, of wil je anders vermeld worden? Meld het via de
+[issues](https://github.com/jolietjakeblues/vergaan-onderweg/issues).

@@ -2,7 +2,7 @@
 """Haalt per gekoppeld schip de opvarenden van de laatste uitreis op.
 
 Bron: Dutch Ships and Sailors (VU Amsterdam), het SPARQL-endpoint met de VOC Opvarenden
-(soldijboeken, vanaf ongeveer 1700). Elke opvarende verwijst met vocopv:has_dasuitreis
+(soldijboeken, vanaf ongeveer 1700; CC0, https://doi.org/10.17026/DANS-Z57-KFKQ). Elke opvarende verwijst met vocopv:has_dasuitreis
 naar de DAS-reis waarop hij uit Nederland vertrok; dat reisnummer kent de site al.
 
 Uitvoer: data/opvarenden/{reisnummer}.json met per opvarende naam, rang, herkomst en
