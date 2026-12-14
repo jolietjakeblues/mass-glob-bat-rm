@@ -13,6 +13,8 @@ import math
 import os
 import re
 from collections import Counter, defaultdict
+from datetime import date
+from statistics import median
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 MASS_MAP = r"C:\AI\projects\mass-linked-data\data\records\nl"
@@ -73,6 +75,78 @@ def literatuur():
                                                    "url": r["url"], "soort": r["soort"]})
     for lijst in uit.values():
         lijst.sort(key=lambda x: (x["jaar"] or "9999", x["titel"]))
+    return uit
+
+
+# Oorzaak van het vergaan: alleen wat de zin uit Dutch-Asiatic Shipping letterlijk zegt. Volgorde telt.
+OORZAKEN = [
+    ("in gevecht of door de vijand verloren", r"captured|taken by|seized|conquered|(?:sunk|burnt|burned|destroyed|set on fire|blown up) by (?!fire|the crew|lightning|accident)|privateer|pirate|battle|fighting"),
+    ("ontploft of verbrand", r"blown up|blew up|explo|burnt|burned|caught fire|on fire|by fire|lightning"),
+    ("storm", r"storm|gale|hurricane|cyclone|typhoon|tempest"),
+    ("aan de grond gelopen", r"ran aground|run aground|ran ashore|stranded|reef|shallows|sand-?bank|on the rocks|on a rock|aground"),
+    ("vermist", r"missing|never (?:been )?heard|not heard of|disappeared|without a trace"),
+]
+
+
+def oorzaken(schepen):
+    """Schrijft model/oorzaak_vergaan.csv en zet de oorzaak bij het schip. Een beoordeling 'nee' haalt hem weg."""
+    pad = os.path.join(HIER, "model", "oorzaak_vergaan.csv")
+    oud = {r["mass_id"]: r for r in lees_als_bestaat(pad, delimiter=";")}
+    rijen = []
+    for s in schepen:
+        soort, woord = "", ""
+        for naam, patroon in OORZAKEN:
+            m = re.search(patroon, s["verlies"] or "", re.I)
+            if m:
+                soort, woord = naam, m.group(0)
+                break
+        vorige = oud.get(s["id"], {})
+        beoordeling = vorige.get("beoordeling", "") if vorige.get("verlieszin", "") == (s["verlies"] or "") else ""
+        s["oorzaak"] = soort if soort and beoordeling.strip().lower() != "nee" else ""
+        if s["verlies"]:
+            rijen.append({"mass_id": s["id"], "schip": s["naam"], "jaar": s["jaar"], "verlieszin": s["verlies"],
+                          "oorzaak": soort, "trefwoord": woord, "beoordeling": beoordeling})
+    with open(pad, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rijen[0]), delimiter=";")
+        w.writeheader()
+        w.writerows(rijen)
+
+
+def samen_vergaan(schepen):
+    """Schepen die binnen een week en binnen ongeveer 150 km van elkaar vergingen: dezelfde ramp."""
+    def dag(s):
+        try:
+            return date.fromisoformat(s["datum"]).toordinal()
+        except (TypeError, ValueError):
+            return None
+    met = [s for s in schepen if dag(s) and s["lat"] is not None]
+    for a in met:
+        buren = [b for b in met if b is not a and abs(dag(b) - dag(a)) <= 7 and afstand((a["lat"], a["lon"]), (b["lat"], b["lon"])) < 1.5]
+        a["samen"] = [{"id": b["id"], "naam": b["naam"]} for b in sorted(buren, key=lambda b: b["naam"])] if len(buren) >= 2 else []
+    for s in schepen:
+        s.setdefault("samen", [])
+
+
+THUIS = ("Texel", "Goeree", "Rammekens", "Wielingen", "Vlieland", "Maas", "Zeeland", "Vlissingen", "Veere", "Hellevoetsluis")
+
+
+def dagen(a, b):
+    try:
+        n = (date.fromisoformat(b) - date.fromisoformat(a)).days
+    except (TypeError, ValueError):
+        return None
+    return n if 0 <= n < 900 else None
+
+
+def reisduren(alle):
+    """Mediane duur van alle reizen in Dutch-Asiatic Shipping, uit en thuis."""
+    uit = {}
+    for richting, veld in (("heen", "heenreis"), ("terug", "terugreis")):
+        rz = [r for r in alle if r[veld] == "1"]
+        totaal = [n for n in (dagen(r["voyDepartureEDTF"], r["voyArrivalDateEDTF"]) for r in rz) if n and n > 60]
+        kaap = [n for n in (dagen(r["voyDepartureEDTF"], r["voyCapeArrivalEDTF"]) for r in rz) if n and n > 30]
+        lig = [n for n in (dagen(r["voyCapeArrivalEDTF"], r["voyCapeDepartureEDTF"]) for r in rz) if n is not None]
+        uit[richting] = {"totaal": round(median(totaal)), "kaap": round(median(kaap)), "lig": round(median(lig)), "reizen": len(totaal)}
     return uit
 
 
@@ -448,6 +522,10 @@ def main():
             "reizen": [{"nr": r["voyNumberDAS"], "heen": r["heenreis"] == "1",
                         "vertrek": r["voyDepartureEDTF"], "van": dplaats.get(r["voyDeparturePlaceID"], ""),
                         "aankomst": r["voyArrivalDateEDTF"], "naar": dplaats.get(r["voyArrivalPlaceID"], ""),
+                        "thuis": r["heenreis"] == "1" and any(t in dplaats.get(r["voyDeparturePlaceID"], "") for t in THUIS),
+                        "duur": dagen(r["voyDepartureEDTF"], r["voyArrivalDateEDTF"]),
+                        "tot_kaap": dagen(r["voyDepartureEDTF"], r["voyCapeArrivalEDTF"]),
+                        "aan_kaap": dagen(r["voyCapeArrivalEDTF"], r["voyCapeDepartureEDTF"]),
                         "url": r["url"]} for r in rz],
             "trajecten": trajecten, "lijnen": lijnen,
             "brieven": brieven(sid), "opvarenden": opvarenden([{"nr": r["voyNumberDAS"], "heen": r["heenreis"] == "1",
@@ -458,6 +536,9 @@ def main():
             "onderzoek": onderzoek.get(mid, []), "cho": cho.get(mid, []),
             "museum": museum.get(mid), "kaarten": kaarten.get(mid, []), "literatuur": lit.get(("schip", mid), []),
         })
+
+    oorzaken(schepen)
+    samen_vergaan(schepen)
 
     # Overige MaSS-wrakken uit dezelfde tijd, als achtergrond op de kaart.
     gekoppeld = {s["id"] for s in schepen}
@@ -531,6 +612,15 @@ def main():
 
     uit = {"schepen": schepen, "overig": overig, "wrakken": wrakken, "rijksmonumenten": rijksmonumenten(lit),
            "verdwenen": verrijking("beeldbank.json").get("verdwenen", {}),
+           "oorlogen": [{"naam": r["naam"], "van": int(r["van"]), "tot": int(r["tot"]), "tegen": r["tegen"]}
+                        for r in lees_als_bestaat(os.path.join(HIER, "model", "oorlogen.csv"), delimiter=";")
+                        if (r.get("beoordeling") or "").strip().lower() != "nee"],
+           "reisduur": reisduren([r for l in dreizen.values() for r in l]),
+           "route": {"uit": [(52.9, 4.2)] + EUR_KAAP + KAAP_OOST},
+           "vloten": [{"naam": r["naam"], "maanden": [int(m) for m in r["maanden"].split(",")],
+                       "bron": r["bron_naam"], "url": r["bron_url"]}
+                      for r in lees_als_bestaat(os.path.join(HIER, "model", "uitvaartvloten.csv"), delimiter=";")
+                      if (r.get("beoordeling") or "").strip().lower() != "nee"],
            "kamers": kamers_toelichting(),
            "koloniaal": {k: {"aantal": len(v["objecten"]),
                              "objecten": list({o["beeld"] or o["uri"]: o for o in sorted(v["objecten"], key=lambda o: not o["beeld"])}.values())[:4]}
