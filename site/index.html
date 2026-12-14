@@ -125,6 +125,8 @@
   .wrak-los:hover { opacity: 1; stroke: var(--magenta); stroke-width: 1.4; }
   .wrak { fill: var(--magenta); stroke: var(--diep); stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
   .wrak:hover { fill: var(--inkt); }
+  .voorschrift { fill: none; stroke: var(--inkt); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.45; vector-effect: non-scaling-stroke; }
+  .naam-route { font-family: var(--werk); font-size: 10.5px; fill: var(--inkt); opacity: 0.7; paint-order: stroke; stroke: var(--diep); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
   .koers { fill: none; stroke: var(--magenta); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .aanloop { fill: var(--papier); stroke: var(--inkt); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
   .steen { fill: var(--inkt); stroke: var(--papier); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
@@ -154,6 +156,10 @@
   .jaren svg { display: block; width: 100%; height: 104px; }
   .jaren .stip { fill: var(--inkt); opacity: 0.55; cursor: pointer; }
   .jaren .stip:hover, .jaren .stip.gekozen { fill: var(--magenta); opacity: 1; }
+  .jaren .oorlog { fill: var(--inkt); opacity: 0.09; }
+  .jaren .stip.samen { fill: var(--magenta); opacity: 0.75; }
+  .jaren .uitleg { font: 400 0.74rem/1.3 var(--werk); color: var(--inkt-zacht); margin: 0.1rem 0 0; }
+  .jaren .uitleg i { display: inline-block; width: 0.9em; height: 0.8em; background: var(--inkt); opacity: 0.16; vertical-align: -0.05em; margin-right: 0.3em; }
   .jaren .as text { font-family: var(--werk); font-size: 11px; fill: var(--inkt-zacht); }
   .jaren .as line { stroke: var(--inkt); stroke-width: 1; }
 
@@ -258,6 +264,7 @@
     <details class="legenda" id="legenda-schepen" open>
       <summary>Wat de tekens betekenen</summary>
       <span><svg viewBox="0 0 22 12"><line x1="1" y1="6" x2="21" y2="6" stroke="#a3195b" stroke-width="2"/></svg>reis van het gekozen schip (schematisch)</span>
+      <span><svg viewBox="0 0 22 12"><line x1="1" y1="6" x2="21" y2="6" stroke="#17313a" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/></svg>voorgeschreven route naar Batavia</span>
       <span><svg viewBox="0 0 22 12"><circle cx="11" cy="6" r="3.2" fill="#a3195b"/></svg>wrak, gekoppeld aan een VOC-schip</span>
       <span><svg viewBox="0 0 22 12"><circle cx="11" cy="6" r="2.6" fill="none" stroke="#17313a" opacity=".5"/></svg>ander wrak uit 1595–1800, zonder reis</span>
       <span><svg viewBox="0 0 22 12"><rect x="7.5" y="2.5" width="7" height="7" fill="#17313a"/></svg>rijksmonument van de kamer</span>
@@ -271,6 +278,7 @@
   <section class="jaren" aria-label="Jaarstrook">
     <h2><span id="jaarkop">Vergaan per jaar</span> <span id="jaartekst"></span></h2>
     <svg id="jaren"></svg>
+    <p class="uitleg" id="jaaruitleg"><i></i>jaren waarin de Republiek op zee in oorlog was</p>
   </section>
 </div>
 
@@ -288,6 +296,7 @@
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/archeozoologie/boneinfo">BoneInfo</a> en <a href="https://linkeddata.cultureelerfgoed.nl/archeobotanie/radar">RADAR</a></td><td>Onderzoek aan dierlijke en plantaardige resten uit wrakken</td><td>zie de datasets</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/cho">Cultuurhistorische objecten</a>, RCE</td><td>Rijksmonumenten van de VOC en de registratie van wrakken in Archis</td><td>CC0 / CC BY</td></tr>
     <tr><td><a href="https://beeldbank.cultureelerfgoed.nl/">Beeldbank</a> en <a href="https://catalogus.cultureelerfgoed.nl/">bibliotheek</a>, RCE</td><td>Foto's van de gebouwen van de kamers; boeken en artikelen over schepen en wrakken</td><td>CC BY-SA; catalogus vrij</td></tr>
+    <tr><td><a href="https://resources.huygens.knaw.nl/retroapp/service_das/GS165/html/das_gs165_062.html">Dutch-Asiatic Shipping, deel I</a> (Bruijn, Gaastra en Schöffer 1987)</td><td>Uitvaartvloten, het wagenspoor en de Brouwerroute</td><td>geciteerd</td></tr>
     <tr><td><a href="https://www.rijksmuseum.nl/nl/collectie">Rijksmuseum</a></td><td>Vondsten uit vijf wrakken en prenten van een stranding</td><td>publiek domein, metadata CC0</td></tr>
     <tr><td><a href="https://www.nationaalarchief.nl/onderzoeken/archief/4.VEL">Nationaal Archief</a>, verzameling Leupe</td><td>Kaart van de plek waar de Zeewijk verging</td><td>publiek domein</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/colonialobjects">Objecten uit een koloniale context</a>, Rijkscollectie</td><td>Objecten uit de streken waar de schepen kwamen</td><td>CC BY-SA 4.0</td></tr>
@@ -356,6 +365,7 @@
   const gZee = laag.append("g");
   const gLos = laag.append("g");
   const gWrak = laag.append("g");
+  const gRoute = laag.append("g");
   const gReis = laag.append("g");
   const projectie = d3.geoMercator().rotate([-45, 0]);
   const pad = d3.geoPath(projectie);
@@ -418,6 +428,12 @@
     gMeer.attr("d", d3.line().curve(d3.curveCatmullRomClosed.alpha(0.5))(MEER.map(p => projectie(p))));
     gZee.selectAll("text").data(ZEEEN).join("text").attr("class", "naam-water").attr("text-anchor", "middle")
       .attr("x", d => xy(d[1], d[2])[0]).attr("y", d => xy(d[1], d[2])[1]).text(d => d[0]);
+    gRoute.selectAll("*").remove();
+    if (modus === "schepen") {
+      gRoute.append("path").attr("class", "voorschrift").attr("d", d3.line().curve(d3.curveCatmullRom.alpha(0.5))(D.route.uit.map(p => xy(p[0], p[1]))));
+      [["wagenspoor", 3, -30, "end"], ["Brouwerroute", -43.5, 62, "middle"]].forEach(n =>
+        gRoute.append("text").attr("class", "naam-route").attr("text-anchor", n[3]).attr("x", xy(n[1], n[2])[0]).attr("y", xy(n[1], n[2])[1]).text(n[0]));
+    }
     gLos.selectAll("circle").data(modus === "schepen" ? D.overig : []).join("circle").attr("class", "wrak-los")
       .attr("cx", d => xy(d[3], d[4])[0]).attr("cy", d => xy(d[3], d[4])[1])
       .on("click", (e, d) => kiesLos(d[0]))
@@ -513,6 +529,11 @@
     const stippen = [];
     per.forEach((lijst, kol) => lijst.forEach((s, i) => stippen.push({ s, x: x(van + (kol + 0.5) * breed), y: h - onder - 4 - i * dy })));
     jsvg.selectAll("*").remove();
+    document.getElementById("jaaruitleg").hidden = modus !== "schepen";
+    if (modus === "schepen") jsvg.append("g").selectAll("rect").data(D.oorlogen).join("rect").attr("class", "oorlog")
+      .attr("x", d => x(Math.max(van, d.van))).attr("width", d => x(Math.min(tot, d.tot + 1)) - x(Math.max(van, d.van)))
+      .attr("y", 0).attr("height", h - onder)
+      .append("title").text(d => `${d.naam}, ${d.van}–${d.tot}`);
     const as = jsvg.append("g").attr("class", "as");
     as.append("line").attr("x1", 8).attr("x2", w - 8).attr("y1", h - onder).attr("y2", h - onder);
     const stap = w < 700 ? I.stap * 2 : I.stap;
@@ -522,6 +543,7 @@
     });
     jsvg.append("g").selectAll("circle").data(stippen).join("circle").attr("class", "stip")
       .classed("gekozen", d => gekozen && d.s.id === gekozen.id)
+      .classed("samen", d => gekozen && (gekozen.samen || []).some(b => b.id === d.s.id))
       .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", r)
       .on("click", (e, d) => { kies(d.s.id); if (smal.matches) document.querySelector(".kaart").scrollIntoView({ behavior: rustig ? "auto" : "smooth" }); })
       .append("title").text(d => `${d.s.naam} (${d.s.jaar})`);
@@ -598,6 +620,24 @@
         <p class="klein">${k.aantal === 1 ? "Eén object" : `${k.aantal} objecten`} uit een koloniale context. Ze zijn niet met dit schip vervoerd; ze komen uit dezelfde streek.</p>`;
     }).join("");
 
+    // De laatste uitreis uit de Republiek: vloot (afgeleid uit de vertrekmaand) en reisduur.
+    const MAAND = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+    const uit = s.reizen.filter(r => r.thuis && /^\d{4}-\d{2}/.test(r.vertrek)).pop();
+    let uitreis = "";
+    if (uit) {
+      const m = +uit.vertrek.slice(5, 7), vloot = D.vloten.find(v => v.maanden.includes(m)), norm = D.reisduur.heen;
+      const duur = uit.duur ? `De reis duurde ${uit.duur} dagen${uit.aan_kaap != null ? `, waarvan ${uit.aan_kaap} aan de Kaap` : ""}.`
+        : uit.tot_kaap ? `Na ${uit.tot_kaap} dagen was het schip aan de Kaap${uit.aan_kaap != null ? ` en het bleef er ${uit.aan_kaap} dagen` : ""}.` : "";
+      uitreis = `<h4>De laatste uitreis</h4>
+        <p>Vertrokken in ${MAAND[m - 1]} ${uit.vertrek.slice(0, 4)} van ${esc(uit.van || "een onbekende rede")}${vloot ? `, in de tijd van de ${esc(vloot.naam)}` : ""}. ${duur}</p>
+        <p class="klein">${duur ? `Ter vergelijking: de helft van de ${getal(norm.reizen)} uitreizen in Dutch-Asiatic Shipping duurde korter dan ${norm.totaal} dagen, met ${norm.kaap} dagen tot de Kaap en ${norm.lig} dagen daar. ` : ""}${vloot ? `De vloot is afgeleid uit de vertrekmaand${vloot.url ? ` (<a href="${esc(vloot.url)}">${esc(vloot.bron)}</a>)` : ""}; de bron noemt haar niet bij dit schip.` : ""}</p>`;
+    }
+    const australie = s.lat != null && s.lat < -20 && s.lat > -36 && s.lon > 110 && s.lon < 117;
+    const routeUitleg = `<details class="lezen"><summary>De voorgeschreven route</summary>
+      <p>Na het Kanaal voeren de schepen langs de Kaapverdische Eilanden en staken ze de evenaar over binnen het wagenspoor: een strook op de zeekaart die de zeilinstructie van 1627 voorschreef. Aan de Kaap bleven ze meestal drie tot vier weken. Daarna volgde de route van Hendrik Brouwer, vanaf 1617 verplicht: ver naar het zuiden, met de westenwind naar het oosten en pas dan noordwaarts naar Straat Soenda.</p>
+      ${australie ? `<p>Dit wrak ligt aan de westkust van Australië, waar de schepen naar het noorden moesten draaien. De lengte was op zee niet te meten; wie te lang doorvoer, kwam op de riffen.</p>` : ""}
+      <p class="klein">De stippellijn op de kaart is een schets van die route, geen gevaren koers. Volgens Bruijn, Gaastra en Schöffer, Dutch-Asiatic Shipping, deel I (1987), <a href="https://resources.huygens.knaw.nl/retroapp/service_das/GS165/html/das_gs165_065.html">p. 65</a>, <a href="https://resources.huygens.knaw.nl/retroapp/service_das/GS165/html/das_gs165_069.html">69</a> en <a href="https://resources.huygens.knaw.nl/retroapp/service_das/GS165/html/das_gs165_070.html">70</a>.</p></details>`;
+    const oorlog = D.oorlogen.find(o => s.jaar >= o.van && s.jaar <= o.tot);
     let boeken = "";
     if (s.lading.length) {
       const laatste = s.lading.slice(-3);
@@ -650,10 +690,13 @@
           ${D.verdwenen[s.kamer] && D.verdwenen[s.kamer].fotos.length ? `<h4>Het Oost-Indisch Huis in ${esc(stad)} op oude foto's</h4>${beeldrij(D.verdwenen[s.kamer].fotos)}
             <p class="klein">${D.verdwenen[s.kamer].fotos.map(f => (f.datum || "").slice(0, 4)).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", ")}. Uit de Beeldbank van de RCE, CC BY-SA.</p>` : ""}
         </li>
-        <li><h3>Onderweg${s.reizen.length > 1 ? `, ${s.reizen.length} reizen tussen Nederland en Azië` : ""}</h3>${onderweg}${boeken}${streek}</li>
+        <li><h3>Onderweg${s.reizen.length > 1 ? `, ${s.reizen.length} reizen tussen Nederland en Azië` : ""}</h3>${onderweg}${uitreis}${routeUitleg}${boeken}${streek}</li>
         ${aanBoord}
         <li class="vergaan"><h3>Vergaan</h3>
-          ${s.verlies ? `<blockquote lang="en">${esc(s.verlies)}</blockquote><p class="klein">Uit Dutch-Asiatic Shipping.</p>` : ""}
+          ${s.verlies ? `<blockquote lang="en">${esc(s.verlies)}</blockquote><p class="klein">Uit Dutch-Asiatic Shipping.${s.oorzaak ? ` Volgens deze zin: <strong>${esc(s.oorzaak)}</strong>.` : ""}</p>` : ""}
+          ${s.samen.length ? `<p>In dezelfde week ${s.samen.length === 1 ? "verging" : "vergingen"} hier nog ${s.samen.length} schepen: ${s.samen.map(b => `<a href="#${esc(b.id)}" data-kies="${esc(b.id)}">${esc(b.naam)}</a>`).join(", ")}.</p>
+            <p class="klein">Afgeleid uit datum en plaats in MaSS: binnen zeven dagen en binnen ongeveer 150 kilometer.</p>` : ""}
+          ${oorlog ? `<p class="klein">In ${s.jaar} was de Republiek in oorlog met ${esc(oorlog.tegen)}: ${esc(oorlog.naam)}, ${oorlog.van}–${oorlog.tot}.${/vijand/.test(s.oorzaak) ? "" : " De bronnen leggen geen verband met dit verlies."}</p>` : ""}
           ${s.tekst ? `<p>${esc(s.tekst)}</p>` : ""}
           <p><a href="https://mass.cultureelerfgoed.nl/${esc(s.id)}">Lees het hele verhaal op MaSS</a>${s.auteur ? `<span class="klein"> door ${esc(s.auteur)}</span>` : ""}</p>
           ${s.kaarten.length ? `<h4>Op een kaart uit die tijd</h4>${s.kaarten.slice(0, 1).map(k => `<figure class="kaartblad"><a href="${esc(k.pagina)}"><img src="${esc(k.thumb)}" alt="${esc(k.titel)}" loading="lazy"></a>
@@ -736,7 +779,7 @@
     el.innerHTML = logboekLos(d, terug);
     el.scrollTop = 0;
     tekenReis(gekozen, false, beweeg);
-    jsvg.selectAll(".stip").classed("gekozen", false);
+    jsvg.selectAll(".stip").classed("gekozen", false).classed("samen", false);
     document.getElementById("jaartekst").textContent = `– ${d[1]}, ${d[2]}`;
     history.replaceState(null, "", "#o" + d[0]);
   }
@@ -750,7 +793,7 @@
     el.innerHTML = modus === "schepen" ? logboekSchip(s) : logboekWrak(s);
     el.scrollTop = 0;
     tekenReis(s, beweeg);
-    jsvg.selectAll(".stip").classed("gekozen", d => d.s.id === s.id);
+    jsvg.selectAll(".stip").classed("gekozen", d => d.s.id === s.id).classed("samen", d => (s.samen || []).some(b => b.id === d.s.id));
     document.getElementById("jaartekst").textContent = `– ${s.naam}${s.jaar ? ", " + s.jaar : ""}`;
     history.replaceState(null, "", "#" + I.voorvoegsel + s.id);
   }
@@ -780,6 +823,8 @@
   document.getElementById("logboek").addEventListener("click", e => {
     const b = e.target.closest("button[data-id]");
     if (b) return kies(b.dataset.id);
+    const a = e.target.closest("a[data-kies]");
+    if (a) { e.preventDefault(); return kies(a.dataset.kies); }
     const v = e.target.closest("button[data-schip]");
     if (v) wissel("schepen", v.dataset.schip);
   });

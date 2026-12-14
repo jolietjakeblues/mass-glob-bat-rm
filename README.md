@@ -134,3 +134,16 @@ Alles wordt alleen gekoppeld als het zeker is:
 - **Leupe, Nationaal Archief**: kaarten waarvan de titel "het schip X" noemt met het jaar van vergaan.
 
 Wikidata en Wikimedia Commons worden niet gebruikt.
+
+## Oorzaak, rampen, oorlogen, vloten en route
+
+`build_site_data.py` leidt dit af; niets ervan staat zo in een bron bij het schip, en de site zegt dat.
+
+- **Oorzaak**: trefwoorden in de verlieszin van DAS. Tabel `model/oorzaak_vergaan.csv` met het trefwoord
+  en `beoordeling` (nee haalt de oorzaak weg).
+- **Samen vergaan**: schepen die volgens MaSS binnen zeven dagen en ongeveer 150 km van elkaar vergingen.
+- **Oorlogen**: `model/oorlogen.csv`, als banden in de grafiek. De jaartallen hebben nog geen bronvermelding.
+- **Uitvaartvloot**: `model/uitvaartvloten.csv`, uit de vertrekmaand van de laatste uitreis
+  (Bruijn, Gaastra en Schöffer, Dutch-Asiatic Shipping I, p. 62).
+- **Reisduur**: uit de data van vertrek, Kaap en aankomst in DAS, met de mediaan van alle reizen ernaast.
+- **Route**: een geschetste stippellijn met het wagenspoor en de Brouwerroute (idem, p. 65-70).
