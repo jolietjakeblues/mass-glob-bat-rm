@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vergaan onderweg – schepen en wrakken, van de kade tot de zeebodem</title>
-<meta name="description" content="Volg 536 VOC-schepen van de kade tot de zeebodem en bekijk wat de opgraving van 237 Nederlandse wrakken opleverde. Met reizen, lading, opvarenden, brieven en rijksmonumenten.">
+<meta name="description" content="Volg 537 VOC-schepen van de kade tot de zeebodem en bekijk wat de opgraving van 237 Nederlandse wrakken opleverde. Met reizen, lading, opvarenden, brieven en rijksmonumenten.">
 <link rel="canonical" href="https://jolietjakeblues.github.io/vergaan-onderweg/site/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:site_name" content="Vergaan onderweg">
 <meta property="og:title" content="Vergaan onderweg – schepen en wrakken, van de kade tot de zeebodem">
-<meta property="og:description" content="Volg 536 VOC-schepen van de kade tot de zeebodem en bekijk wat de opgraving van 237 Nederlandse wrakken opleverde. Met reizen, lading, opvarenden, brieven en rijksmonumenten.">
+<meta property="og:description" content="Volg 537 VOC-schepen van de kade tot de zeebodem en bekijk wat de opgraving van 237 Nederlandse wrakken opleverde. Met reizen, lading, opvarenden, brieven en rijksmonumenten.">
 <meta property="og:url" content="https://jolietjakeblues.github.io/vergaan-onderweg/site/">
 <meta property="og:image" content="https://jolietjakeblues.github.io/vergaan-onderweg/site/og.png">
 <meta property="og:image:width" content="1200">
@@ -93,6 +93,12 @@
   .rijen { list-style: none; margin: 0 0 0.5rem; padding: 0; font-size: 0.98rem; }
   .rijen li { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; padding: 0.22rem 0; border-bottom: 1px dotted var(--lijn); }
   .rijen .water { font-style: italic; }
+  .mensen li { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+  .mensen li span + span { font-family: var(--werk); font-size: 0.82rem; color: var(--inkt-zacht); align-self: center; }
+  .mensen li.wijs { background: #fff3c4; }
+  .mensenzoek { display: flex; gap: 0.5rem; align-items: center; margin: 0.5rem 0; font-family: var(--werk); font-size: 0.88rem; }
+  .mensenzoek input { flex: 1; min-width: 0; padding: 0.35rem 0.55rem; border: 1px solid var(--inkt); background: #fff; border-radius: 2px; font-size: 1rem; }
+  .treffers li { grid-template-columns: minmax(0, 1fr) auto; }
   .rijen time, .rijen .bij { font-family: var(--werk); font-size: 0.82rem; color: var(--inkt-zacht); white-space: nowrap; align-self: center; }
   blockquote { margin: 0 0 0.6rem; padding: 0 0 0 0.8rem; border-left: 3px solid var(--magenta); font-style: italic; max-width: 44ch; }
   .monument { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; align-items: start; padding: 0.5rem 0.6rem; background: #f4efd9; border: 1px solid var(--landrand); margin-bottom: 0.5rem; font-family: var(--werk); font-size: 0.88rem; line-height: 1.4; }
@@ -211,6 +217,8 @@
     .kenmerken, .klein, .monument, .bronnen { font-size: 0.92rem; }
     .rijen li { grid-template-columns: 1fr; gap: 0; padding: 0.35rem 0; }
     .rijen time, .rijen .bij { font-size: 0.86rem; white-space: normal; }
+    .mensen li, .treffers li { grid-template-columns: 1fr; }
+    .mensenzoek input { min-height: 44px; }
     figcaption { font-size: 0.85rem; }
     .stations h3 { font-size: 1.02rem; }
     .stations h4 { font-size: 0.95rem; }
@@ -291,7 +299,7 @@
     <tr><td><a href="https://globalise.nl/">GLOBALISE</a>, Huygens Instituut</td><td>Schip, trajecten, plaatsen en de documenten uit het VOC-archief</td><td>CC BY 4.0, transcripties CC0</td></tr>
     <tr><td><a href="https://doi.org/10.34894/RJ7UEA">Dutch-Asiatic Shipping</a>, verrijkte set (Petram 2026)</td><td>Reizen, kamer, bouwjaar en de zin over het verlies</td><td>CC BY 4.0</td></tr>
     <tr><td><a href="https://bgb.huygens.knaw.nl/">Boekhouder-Generaal Batavia</a>, Huygens Instituut</td><td>De lading per reis in de achttiende eeuw</td><td>niet vermeld; daarom alleen een uittreksel met link</td></tr>
-    <tr><td><a href="https://semanticweb.cs.vu.nl/dss/home">Dutch Ships and Sailors</a>, VU Amsterdam; VOC Opvarenden, Nationaal Archief</td><td>Wie er op de laatste uitreis aan boord ging, vanaf ongeveer 1700</td><td>niet vermeld; daarom alleen tellingen</td></tr>
+    <tr><td><a href="https://semanticweb.cs.vu.nl/dss/home">Dutch Ships and Sailors</a>, VU Amsterdam; VOC Opvarenden, Nationaal Archief</td><td>Wie er op de laatste uitreis aan boord ging, vanaf ongeveer 1700</td><td>CC0, <a href="https://doi.org/10.17026/DANS-Z57-KFKQ">bij DANS</a></td></tr>
     <tr><td><a href="https://www.batavialand.nl/">Museum Batavialand</a>, via Collectie Nederland</td><td>Opgravingsfoto's van de maritieme rijkscollectie</td><td>CC BY-SA 3.0; tekeningen niet getoond</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/archeozoologie/boneinfo">BoneInfo</a> en <a href="https://linkeddata.cultureelerfgoed.nl/archeobotanie/radar">RADAR</a></td><td>Onderzoek aan dierlijke en plantaardige resten uit wrakken</td><td>zie de datasets</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/cho">Cultuurhistorische objecten</a>, RCE</td><td>Rijksmonumenten van de VOC en de registratie van wrakken in Archis</td><td>CC0 / CC BY</td></tr>
@@ -301,6 +309,7 @@
     <tr><td><a href="https://www.nationaalarchief.nl/onderzoeken/archief/4.VEL">Nationaal Archief</a>, verzameling Leupe</td><td>Kaart van de plek waar de Zeewijk verging</td><td>publiek domein</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/colonialobjects">Objecten uit een koloniale context</a>, Rijkscollectie</td><td>Objecten uit de streken waar de schepen kwamen</td><td>CC BY-SA 4.0</td></tr>
   </table>
+  <p class="klein">Met dank aan Victor de Boer (Dutch Ships and Sailors), Lodewijk Petram (Dutch-Asiatic Shipping) en alle instellingen hierboven. Het hele dankwoord staat bij <a href="about.html#dank">Over deze site</a>.</p>
   <h3>Wat je moet weten</h3>
   <ul>
     <li>Alle koppelingen zijn automatisch gemaakt op naam, jaar, kavelcode of afstand. Ze zijn nog niet met de hand nagekeken.</li>
@@ -333,7 +342,7 @@
   const INGANG = {
     schepen: {
       lijst: D.schepen, opId: new Map(D.schepen.map(s => [s.id, s])), start: "133", voorvoegsel: "",
-      jaren: [1595, 1800], stap: 25, jaarkop: "Vergaan per jaar", zoeklabel: "Zoek een schip", voorbeeld: "Batavia",
+      jaren: [1595, 1800], stap: 25, jaarkop: "Vergaan per jaar", zoeklabel: "Zoek een schip of opvarende", voorbeeld: "Batavia",
       ondertitel: `${D.stand.gekoppeld} schepen van de VOC, gevolgd van de kade tot de zeebodem`,
       kader: null,
     },
@@ -660,7 +669,12 @@
         <h4>Rang</h4>${rij(o.rangen)}
         <h4>Waar ze vandaan kwamen</h4>${rij(o.herkomst)}
         <h4>Hoe hun dienst eindigde</h4>${rij(o.einde)}
-        <p class="klein">Steeds de vijf grootste groepen. Uit de VOC Opvarenden (soldijboeken), via Dutch Ships and Sailors, gekoppeld op DAS-reis ${esc(o.reis)}. Niet iedereen was nog aan boord toen het schip verging: wie in Azië bleef of eerder stierf, staat hier ook. “Schip vergaan” zegt hoe het soldijboek is afgesloten, niet of iemand de ramp overleefde. <a href="https://semanticweb.cs.vu.nl/dss/browse/list_resource?r=${encodeURIComponent("http://purl.org/collections/nl/dss/das/voyage-" + o.reis.replace(".", "_"))}">Bekijk de reis bij Dutch Ships and Sailors</a></p></li>`;
+        <details class="lezen" id="namenlijst" data-reis="${esc(o.reis)}"><summary>Alle ${getal(o.n)} namen</summary>
+          <label class="mensenzoek">Zoek in deze lijst <input id="mensenfilter" autocomplete="off" placeholder="${esc((o.schipper ? o.schipper.naam : "Pieterse").split(" ").pop())}"></label>
+          <p class="klein" id="mensenstand" aria-live="polite">De namen worden geladen.</p>
+          <ul class="rijen mensen" id="mensen"></ul>
+        </details>
+        <p class="klein">De tellingen geven steeds de vijf grootste groepen. De namen staan zoals in het soldijboek, in de volgorde van het boek. Uit de VOC Opvarenden (soldijboeken), via Dutch Ships and Sailors (CC0), gekoppeld op DAS-reis ${esc(o.reis)}. Niet iedereen was nog aan boord toen het schip verging: wie in Azië bleef of eerder stierf, staat hier ook. “Schip vergaan” zegt hoe het soldijboek is afgesloten, niet of iemand de ramp overleefde. <a href="https://semanticweb.cs.vu.nl/dss/browse/list_resource?r=${encodeURIComponent("http://purl.org/collections/nl/dss/das/voyage-" + o.reis.replace(".", "_"))}">Bekijk de reis bij Dutch Ships and Sailors</a></p></li>`;
     }
 
     let brieven;
@@ -784,6 +798,73 @@
     history.replaceState(null, "", "#o" + d[0]);
   }
 
+  /* ---------- Opvarenden met naam ---------- */
+  // Het namenbestand is groot en laadt pas als iemand een lijst opent of een naam zoekt.
+  let mensenLaad, wijs = null;
+  function laadMensen() {
+    return mensenLaad || (mensenLaad = new Promise((klaar, mis) => {
+      const sc = document.createElement("script");
+      sc.src = "opvarenden.js";
+      sc.onload = () => klaar(window.OPVARENDEN);
+      sc.onerror = () => { mensenLaad = null; sc.remove(); mis(new Error("niet geladen")); };
+      document.head.appendChild(sc);
+    }));
+  }
+  const plat = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const GEEN_PLAATS = new Set(["", "Schip", "(onbekend)", "(elders)", "Niet ingevoerd"]);
+  // m = [nummer, naam, rang, herkomst, einde, plaats van het einde, jaar]
+  const mensEinde = m => [m[4] === "Niet ingevoerd" ? "" : m[4], GEEN_PLAATS.has(m[5]) ? "" : m[5], m[6]].filter(Boolean).join(", ");
+  const mensLink = m => "https://semanticweb.cs.vu.nl/dss/browse/list_resource?r=" + encodeURIComponent("http://purl.org/collections/nl/dss/vocopv/opvarenden-" + m[0]);
+  function vulMensen() {
+    const blok = document.getElementById("namenlijst");
+    if (!blok) return;
+    const stand = document.getElementById("mensenstand"), lijst = document.getElementById("mensen"), veld = document.getElementById("mensenfilter");
+    laadMensen().then(alle => {
+      if (!blok.isConnected) return;
+      const mensen = alle[blok.dataset.reis] || [];
+      const teken = () => {
+        const woorden = plat(veld.value).split(/\s+/).filter(Boolean);
+        const over = mensen.filter(m => { const t = plat(m.slice(1, 6).join(" ")); return woorden.every(w => t.includes(w)); });
+        lijst.innerHTML = over.map(m => `<li${m[0] === wijs ? ' class="wijs"' : ""}><span><a href="${mensLink(m)}">${esc(m[1])}</a></span><span>${esc([m[2], m[3]].filter(Boolean).join(", "))}</span><span>${esc(mensEinde(m))}</span></li>`).join("");
+        stand.textContent = woorden.length ? (over.length ? `${getal(over.length)} van ${getal(mensen.length)} namen.` : `Niemand gevonden met “${veld.value}”. Probeer een deel van de naam; de spelling is die van het soldijboek.`) : "Naam, rang en herkomst, en hoe de dienst eindigde. Een naam opent het soldijboek bij Dutch Ships and Sailors.";
+      };
+      veld.oninput = teken;
+      teken();
+      const gewezen = lijst.querySelector(".wijs");
+      if (gewezen) gewezen.scrollIntoView({ block: "center" });
+    }).catch(() => { stand.textContent = "De namen konden niet worden geladen. Probeer het opnieuw door de lijst te sluiten en te openen."; });
+  }
+  function koppelMensen() {
+    const blok = document.getElementById("namenlijst");
+    if (blok) blok.addEventListener("toggle", () => { if (blok.open) vulMensen(); });
+    wijs = null;
+  }
+  function zoekMensen(vraag, schepen) {
+    const el = document.getElementById("logboek"), terug = gekozen;
+    document.getElementById("melding").textContent = "De namen worden geladen.";
+    laadMensen().then(alle => {
+      document.getElementById("melding").textContent = "";
+      const woorden = plat(vraag).split(/\s+/).filter(Boolean), treffers = [];
+      for (const s of D.schepen) {
+        if (!s.opvarenden) continue;
+        for (const m of alle[s.opvarenden.reis] || []) { const t = plat(m[1]); if (woorden.every(w => t.includes(w))) treffers.push([m, s]); }
+      }
+      if (!treffers.length && schepen.length) return kies(schepen[0].id);
+      if (!treffers.length) { document.getElementById("melding").textContent = `Geen schip en geen opvarende gevonden met “${vraag}”. Probeer een deel van de naam.`; return; }
+      const toon = treffers.slice(0, 200);
+      el.innerHTML = `<h2>Gezocht op “${esc(vraag)}”</h2>
+        ${terug ? `<p class="klein"><a href="#" data-kies="${esc(terug.id)}">Terug naar ${esc(terug.naam)}</a></p>` : ""}
+        ${schepen.length ? `<h3>Schepen</h3><ul class="rijen treffers">${schepen.slice(0, 20).map(s => `<li><span><a href="#${esc(s.id)}" data-kies="${esc(s.id)}">${esc(s.naam)}</a></span><span class="bij">${s.jaar || ""}</span></li>`).join("")}</ul>` : ""}
+        <h3>Opvarenden, ${getal(treffers.length)}</h3>
+        <p class="klein">Mensen die aanmonsterden voor de laatste uitreis van een schip dat kort daarna verging. Niet iedereen was nog aan boord bij de ramp. De spelling is die van het soldijboek: zoek ook op een andere schrijfwijze.${treffers.length > toon.length ? ` Hier staan de eerste ${toon.length}; zoek op meer letters voor een kortere lijst.` : ""}</p>
+        <ul class="rijen treffers">${toon.map(([m, s]) => `<li><span><a href="#${esc(s.id)}" data-kies="${esc(s.id)}" data-mens="${m[0]}">${esc(m[1])}</a>${m[2] || m[3] ? `, ${esc([m[2].toLowerCase(), m[3] ? "uit " + m[3] : ""].filter(Boolean).join(" "))}` : ""}</span><span class="bij">${esc(s.naam)}${s.jaar ? ", " + s.jaar : ""}</span></li>`).join("")}</ul>`;
+      el.scrollTop = 0;
+    }).catch(() => {
+      if (schepen.length) return kies(schepen[0].id);
+      document.getElementById("melding").textContent = "De namen van opvarenden konden niet worden geladen.";
+    });
+  }
+
   /* ---------- Kiezen en wisselen ---------- */
   function kies(id, beweeg = true) {
     const s = I.opId.get(String(id));
@@ -792,6 +873,7 @@
     const el = document.getElementById("logboek");
     el.innerHTML = modus === "schepen" ? logboekSchip(s) : logboekWrak(s);
     el.scrollTop = 0;
+    koppelMensen();
     tekenReis(s, beweeg);
     jsvg.selectAll(".stip").classed("gekozen", d => d.s.id === s.id).classed("samen", d => (s.samen || []).some(b => b.id === d.s.id));
     document.getElementById("jaartekst").textContent = `– ${s.naam}${s.jaar ? ", " + s.jaar : ""}`;
@@ -824,7 +906,13 @@
     const b = e.target.closest("button[data-id]");
     if (b) return kies(b.dataset.id);
     const a = e.target.closest("a[data-kies]");
-    if (a) { e.preventDefault(); return kies(a.dataset.kies); }
+    if (a) {
+      e.preventDefault();
+      kies(a.dataset.kies);
+      const blok = document.getElementById("namenlijst");
+      if (a.dataset.mens && blok) { wijs = Number(a.dataset.mens); blok.open = true; }
+      return;
+    }
     const v = e.target.closest("button[data-schip]");
     if (v) wissel("schepen", v.dataset.schip);
   });
@@ -834,7 +922,11 @@
     const q = veld.value.trim().toLowerCase();
     if (!q) return;
     const vol = x => `${x.naam}${x.jaar ? ` (${x.jaar})` : ""}`.toLowerCase();
-    const s = I.lijst.find(x => vol(x) === q) || I.lijst.find(x => x.naam.toLowerCase() === q) || I.lijst.find(x => x.naam.toLowerCase().includes(q));
+    document.getElementById("melding").textContent = "";
+    const precies = I.lijst.find(x => vol(x) === q) || I.lijst.find(x => x.naam.toLowerCase() === q);
+    // Geen schip met precies deze naam: dan ook zoeken onder de opvarenden.
+    if (!precies && modus === "schepen" && q.length >= 3) { zoekMensen(veld.value.trim(), I.lijst.filter(x => x.naam.toLowerCase().includes(q))); veld.value = ""; return; }
+    const s = precies || I.lijst.find(x => x.naam.toLowerCase().includes(q));
     if (s) { kies(s.id); veld.value = ""; }
     else document.getElementById("melding").textContent = `Niets gevonden met “${veld.value}”. Probeer een deel van de naam.`;
   });

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Voegt de bronnen samen tot site/data.js voor het ontwerp van de site.
 
+Schrijft ook site/opvarenden.js (de namen per reis) en site/stand.js (de aantallen).
+
 Leest: koppeling_mass_das.csv, de MaSS-records, data/das/*.csv en wat er in
 data/globalise/ is opgehaald. Schepen waarvan de reizen nog niet zijn opgehaald,
 krijgen geen route; draai dit script opnieuw als fetch_globalise.py klaar is.
@@ -205,6 +207,9 @@ def lading_bgb():
     return zeker, mogelijk
 
 
+NAMEN = {}  # reisnummer -> opvarenden met naam, voor site/opvarenden.js
+
+
 def opvarenden(reizen, zinkjaar):
     """Wie er op de laatste uitreis aan boord ging (fetch_opvarenden.py), samengevat.
 
@@ -222,6 +227,9 @@ def opvarenden(reizen, zinkjaar):
         return None
     top = lambda veld, n: [[k, v] for k, v in Counter(m[veld] for m in mensen if m[veld]).most_common(n)]
     schipper = next((m for m in mensen if m["rang"] == "Schipper"), None)
+    nr = lambda m: int(m["uri"].rsplit("-", 1)[-1])
+    NAMEN[heen[-1]["nr"]] = [[nr(m), m["naam"], m["rang"], m["herkomst"], m["einde"], m["einde_plaats"], m["einde_datum"][:4]]
+                             for m in sorted(mensen, key=nr)]
     return {"reis": heen[-1]["nr"], "vertrek": heen[-1].get("vertrek") or "", "n": len(mensen),
             "schipper": {"naam": schipper["naam"], "herkomst": schipper["herkomst"], "einde": schipper["einde"]} if schipper else None,
             "rangen": top("rang", 5), "herkomst": top("herkomst", 5), "einde": top("einde", 5),
@@ -629,11 +637,14 @@ def main():
                      "wrakken": len(wrakken), "met_brieven": sum(1 for s in schepen if s["brieven"] and s["brieven"]["n"]),
                      "brieven_opgehaald": sum(1 for s in schepen if s["brieven"]),
                      "met_lading": sum(1 for s in schepen if s["lading"]),
-                     "met_opvarenden": sum(1 for s in schepen if s["opvarenden"])}}
+                     "met_opvarenden": sum(1 for s in schepen if s["opvarenden"]),
+                     "opvarenden": sum(len(v) for v in NAMEN.values())}}
     os.makedirs(os.path.join(HIER, "site"), exist_ok=True)
     with open(os.path.join(HIER, "site", "data.js"), "w", encoding="utf-8") as f:
         f.write("window.DATA = " + json.dumps(uit, ensure_ascii=False, separators=(",", ":")) + ";\n")
     # De pagina 'Over deze site' heeft alleen de aantallen nodig, niet het hele bestand.
+    with open(os.path.join(HIER, "site", "opvarenden.js"), "w", encoding="utf-8") as f:
+        f.write("window.OPVARENDEN = " + json.dumps(NAMEN, ensure_ascii=False, separators=(",", ":")) + ";\n")
     with open(os.path.join(HIER, "site", "stand.js"), "w", encoding="utf-8") as f:
         f.write("window.STAND = " + json.dumps(uit["stand"], separators=(",", ":")) + ";\n")
     print(uit["stand"])
