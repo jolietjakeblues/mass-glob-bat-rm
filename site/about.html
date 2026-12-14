@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Over Vergaan onderweg</title>
+<title>Over Vergaan onderweg – bronnen en werkwijze</title>
+<meta name="description" content="Wat Vergaan onderweg laat zien, uit welke bronnen de gegevens komen en hoe wrakken, schepen, reizen en rijksmonumenten aan elkaar zijn gekoppeld.">
+<link rel="canonical" href="https://jolietjakeblues.github.io/vergaan-onderweg/site/about.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Vergaan onderweg">
+<meta property="og:title" content="Over Vergaan onderweg">
+<meta property="og:description" content="Wat Vergaan onderweg laat zien, uit welke bronnen de gegevens komen en hoe wrakken, schepen, reizen en rijksmonumenten aan elkaar zijn gekoppeld.">
+<meta property="og:url" content="https://jolietjakeblues.github.io/vergaan-onderweg/site/about.html">
+<meta property="og:image" content="https://jolietjakeblues.github.io/vergaan-onderweg/site/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17313a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -46,7 +61,23 @@
   th { font-weight: 600; border-bottom-color: var(--inkt); }
   .klein { font-family: var(--werk); font-size: 0.86rem; color: var(--inkt-zacht); line-height: 1.45; }
 
-  @media (max-width: 620px) { .ingangen { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) {
+    body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    .ingangen { grid-template-columns: 1fr; }
+    main { padding: 2rem 0.9rem 3.5rem; }
+    .kop { padding: 0.55rem 0.9rem; }
+    .kop a.titel { font-size: 1.35rem; }
+    .kop nav a { display: inline-block; padding: 0.6rem 0; }
+    .inleiding { font-size: 1.2rem; max-width: none; }
+    /* De bronnentabel als rijen onder elkaar: zijwaarts schuiven is op een telefoon niet te zien. */
+    table { min-width: 0; font-size: 0.92rem; }
+    table, tbody, tr, td { display: block; }
+    tr:first-child { display: none; }
+    tr { padding: 0.55rem 0; border-bottom: 1px solid var(--lijn); }
+    td { border: 0; padding: 0.05rem 0; }
+    td:last-child { color: var(--inkt-zacht); }
+    .klein { font-size: 0.92rem; }
+  }
 </style>
 </head>
 <body>
@@ -121,11 +152,11 @@
   <p>Ontwerp en koppelingen: 2026. De scripts en de koppeltabellen staan op <a href="https://github.com/jolietjakeblues/vergaan-onderweg">GitHub</a>. Dit is een ontwerp, geen officiële site van de Rijksdienst voor het Cultureel Erfgoed of van een van de andere bronhouders.</p>
 </main>
 
-<script src="data.js"></script>
+<script src="stand.js"></script>
 <script>
   // De aantallen komen uit dezelfde gegevens als de kaart, zodat ze niet uit de pas lopen.
   (function () {
-    const s = window.DATA && window.DATA.stand;
+    const s = window.STAND;
     if (!s) return;
     const zet = (id, n) => { if (n != null) document.getElementById(id).textContent = Number(n).toLocaleString("nl-NL"); };
     zet("n-schepen", s.gekoppeld); zet("n-wrakken", s.wrakken); zet("n-lading", s.met_lading);

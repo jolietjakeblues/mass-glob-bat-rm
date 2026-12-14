@@ -432,6 +432,15 @@ def main():
 
     # Overige MaSS-wrakken uit dezelfde tijd, als achtergrond op de kaart.
     gekoppeld = {s["id"] for s in schepen}
+    # Twijfelgevallen: er past een VOC-schip op naam en jaar, maar niet zeker genoeg voor een reis.
+    mogelijk = {}
+    for r in lees(os.path.join(HIER, "koppeling_mass_das.csv"), delimiter=";"):
+        if r["zekerheid"] == "middel" and r["beoordeling"].lower() != "nee":
+            mogelijk.setdefault(r["mass_uri"].rsplit("/", 1)[1], []).append(
+                {"naam": r["das_namen"].split("|")[0].strip(), "bouwjaar": r["das_bouwjaar"], "reden": r["toelichting"],
+                 "das": r["das_schip"].rsplit(":", 1)[1]})
+    with open(os.path.join(os.path.dirname(os.path.dirname(MASS_MAP)), "list_nl.json"), encoding="utf-8") as f:
+        soorten = {x["id"]: x.get("subtype") or "" for x in json.load(f)}
     overig = []
     for p in glob.glob(os.path.join(MASS_MAP, "*.json")):
         with open(p, encoding="utf-8") as f:
@@ -444,7 +453,12 @@ def main():
         except (TypeError, ValueError):
             continue
         if (lat, lon) != (0.0, 0.0):
-            overig.append([m["id"], re.sub(r"\s*\(\+?\d{4}\)\s*$", "", m.get("name") or ""), j, round(lat, 3), round(lon, 3)])
+            plaatje = re.search(r'<img[^>]+src="(/photos/[^"]+)"', (m.get("body") or "") + (m.get("stories") or ""))
+            # [id, naam, jaar, lat, lon, plaats, verhaal, beeld, type, mogelijke VOC-schepen]
+            overig.append([m["id"], re.sub(r"\s*\(\+?\d{4}\)\s*$", "", m.get("name") or ""), j, round(lat, 3), round(lon, 3),
+                           (m.get("location") or "").strip(" ,"), tekst_uit_html(m.get("body"), 300),
+                           "https://mass.cultureelerfgoed.nl" + plaatje.group(1) if plaatje else "",
+                           soorten.get(m["id"], ""), mogelijk.get(m["id"], [])])
 
     schepen.sort(key=lambda s: (s["jaar"] or 0, s["naam"]))
 
@@ -499,6 +513,9 @@ def main():
     os.makedirs(os.path.join(HIER, "site"), exist_ok=True)
     with open(os.path.join(HIER, "site", "data.js"), "w", encoding="utf-8") as f:
         f.write("window.DATA = " + json.dumps(uit, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    # De pagina 'Over deze site' heeft alleen de aantallen nodig, niet het hele bestand.
+    with open(os.path.join(HIER, "site", "stand.js"), "w", encoding="utf-8") as f:
+        f.write("window.STAND = " + json.dumps(uit["stand"], separators=(",", ":")) + ";\n")
     print(uit["stand"])
     print("wrakken met foto's:", sum(1 for w in wrakken if w["fotos"]), "met onderzoek:", sum(1 for w in wrakken if w["onderzoek"]),
           "met CHO:", sum(1 for w in wrakken if w["cho"]), "| schepen met streek:", sum(1 for s in schepen if s["streken"]),
