@@ -69,6 +69,13 @@ Nodig: Python 3 met `xlrd` (voor de Excel-export van de Boekhouder-Generaal).
 | 10 | `koppel_wrakmonumenten.py` | `model/wrakken_rijksmonument.csv` |
 | 11 | `build_site_data.py` | de definitieve `site/data.js` |
 
+## Wat er naast de pagina's staat
+
+- `site/stand.js`: de aantallen voor de pagina 'Over deze site'; `build_site_data.py` schrijft dit bestand mee.
+- `site/favicon.svg`, `site/apple-touch-icon.png` en `site/og.png`: pictogram en het beeld bij delen.
+- `404.html` en `sitemap.xml` in de hoofdmap, voor GitHub Pages. De adressen daarin en in de
+  `<head>` van de pagina's gaan uit van `https://jolietjakeblues.github.io/vergaan-onderweg/`.
+
 ## Nalopen
 
 `python controleer.py` loopt de gebouwde `site/data.js` na: schepen die aan twee wrakken hangen,
