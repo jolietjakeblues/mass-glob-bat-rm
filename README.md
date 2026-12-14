@@ -3,7 +3,7 @@
 Een ontwerp voor een erfgoedsite die scheepswrakken verbindt met wat andere bronnen over
 hetzelfde schip weten. De site heeft twee ingangen:
 
-- **Schepen met een reis.** 536 schepen van de VOC, gevolgd van de kade tot de zeebodem:
+- **Schepen met een reis.** 537 schepen van de VOC, gevolgd van de kade tot de zeebodem:
   de kamer en haar rijksmonumenten, de reizen, de lading, de opvarenden, het vergaan en de
   documenten uit het VOC-archief.
 - **Wrakken zonder naam.** 237 wrakken in Nederland, met de opgravingsfoto's, het onderzoek
@@ -27,6 +27,9 @@ is een internetverbinding nodig.
 
 | Bron | Wat de site eruit haalt | Licentie |
 |---|---|---|
+| [Beeldbank](https://beeldbank.cultureelerfgoed.nl/) en bibliotheek, RCE | Foto's van de gebouwen van de kamers; boeken en artikelen per monument, wrak en schip | CC BY-SA; catalogus vrij |
+| [Rijksmuseum](https://www.rijksmuseum.nl/nl/collectie) | Vondsten uit de wrakken van Hollandia, Witte Leeuw, Vliegend Hart en Batavia; prenten van de Woestduin | publiek domein, metadata CC0 |
+| [Nationaal Archief](https://www.nationaalarchief.nl/onderzoeken/archief/4.VEL), verzameling Leupe | Kaart van de plek waar de Zeewijk verging (1727) | publiek domein |
 | [MaSS](https://mass.cultureelerfgoed.nl/), Rijksdienst voor het Cultureel Erfgoed | Het wrak: plaats, jaar, verhaal, beeld | CC BY-SA 4.0 |
 | [GLOBALISE](https://globalise.nl/), Huygens Instituut | Schip, trajecten, plaatsen, documenten uit het VOC-archief | CC BY 4.0, transcripties CC0 |
 | [Dutch-Asiatic Shipping, verrijkte set](https://doi.org/10.34894/RJ7UEA) (Petram 2026) | Reizen, kamer, bouwjaar, de zin over het verlies | CC BY 4.0 |
@@ -114,3 +117,20 @@ script opnieuw draait. Draai daarna `build_site_data.py`.
   daarover staat in `model/kamers_toelichting.csv`. Het zeemagazijn in Delfshaven hoort bij de kamer Delft.
 - De VOC was een koloniale onderneming. De schepen vervoerden ook soldaten, tot slaaf gemaakte
   mensen en geroofde goederen, en de bronnen zijn vanuit de Compagnie geschreven.
+
+## Museum, kaart en literatuur
+
+`fetch_verrijking.py` haalt vier aanvullingen op en bewaart de antwoorden in `data/verrijking/`.
+Alles wordt alleen gekoppeld als het zeker is:
+
+- **Beeldbank RCE**: foto's die de Beeldbank zelf aan het rijksmonumentnummer hangt, en voor de
+  verdwenen Oost-Indische Huizen van Rotterdam en Middelburg foto's waarvan titel en plaats kloppen.
+- **Rijksmuseum**: de vaste lijst in `model/rijksmuseum_wrakken.csv`. Per object moet de titel het
+  schip noemen, de datering voor het vergaan liggen en het beeld publiek domein zijn.
+- **Bibliotheek RCE**: `model/literatuur.csv`, met `zekerheid` en `beoordeling`. Hoog is: het
+  monumentnummer staat in de catalogus, de titel noemt het wrak bij naam of code, of de titel noemt
+  het VOC-schip met het jaar van vergaan (zonder jaar alleen als er geen naamgenoot is). De rest
+  staat op middel en komt niet op de site.
+- **Leupe, Nationaal Archief**: kaarten waarvan de titel "het schip X" noemt met het jaar van vergaan.
+
+Wikidata en Wikimedia Commons worden niet gebruikt.

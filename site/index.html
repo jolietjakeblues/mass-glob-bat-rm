@@ -104,6 +104,10 @@
   .beelden a { display: block; aspect-ratio: 1; background: var(--ondiep); border: 1px solid var(--lijn); overflow: hidden; }
   .beelden img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .beelden a:hover { border-color: var(--magenta); }
+  .kaartblad img { max-height: 22rem; }
+  .lezen { margin: 0 0 0.6rem; }
+  .lezen summary { font-family: var(--werk); font-size: 0.88rem; cursor: pointer; color: var(--magenta); text-decoration: underline; text-underline-offset: 0.2em; padding: 0.15rem 0; }
+  .lezen[open] summary { margin-bottom: 0.3rem; }
   .onderzoek { margin: 0 0 0.9rem; padding-bottom: 0.7rem; border-bottom: 1px dotted var(--lijn); }
   .onderzoek:last-of-type { border-bottom: 0; }
   .onderzoek .titel { font-weight: 700; margin-bottom: 0.15rem; }
@@ -283,6 +287,9 @@
     <tr><td><a href="https://www.batavialand.nl/">Museum Batavialand</a>, via Collectie Nederland</td><td>Opgravingsfoto's van de maritieme rijkscollectie</td><td>CC BY-SA 3.0; tekeningen niet getoond</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/archeozoologie/boneinfo">BoneInfo</a> en <a href="https://linkeddata.cultureelerfgoed.nl/archeobotanie/radar">RADAR</a></td><td>Onderzoek aan dierlijke en plantaardige resten uit wrakken</td><td>zie de datasets</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/cho">Cultuurhistorische objecten</a>, RCE</td><td>Rijksmonumenten van de VOC en de registratie van wrakken in Archis</td><td>CC0 / CC BY</td></tr>
+    <tr><td><a href="https://beeldbank.cultureelerfgoed.nl/">Beeldbank</a> en <a href="https://catalogus.cultureelerfgoed.nl/">bibliotheek</a>, RCE</td><td>Foto's van de gebouwen van de kamers; boeken en artikelen over schepen en wrakken</td><td>CC BY-SA; catalogus vrij</td></tr>
+    <tr><td><a href="https://www.rijksmuseum.nl/nl/collectie">Rijksmuseum</a></td><td>Vondsten uit vijf wrakken en prenten van een stranding</td><td>publiek domein, metadata CC0</td></tr>
+    <tr><td><a href="https://www.nationaalarchief.nl/onderzoeken/archief/4.VEL">Nationaal Archief</a>, verzameling Leupe</td><td>Kaart van de plek waar de Zeewijk verging</td><td>publiek domein</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/colonialobjects">Objecten uit een koloniale context</a>, Rijkscollectie</td><td>Objecten uit de streken waar de schepen kwamen</td><td>CC BY-SA 4.0</td></tr>
   </table>
   <h3>Wat je moet weten</h3>
@@ -553,6 +560,16 @@
       <span class="bij">${c.archis ? `Archis ${esc(c.archis)}` : ""}</span></li>`).join("") + `</ul>`;
   }
 
+  // Rij kleine beelden met een link naar de bron.
+  const beeldrij = lijst => `<ul class="beelden">${lijst.map(f => `<li><a href="${esc(f.pagina || f.web)}" title="${esc(f.titel)}${f.datum ? " (" + esc(f.datum.slice(0, 4)) + ")" : ""}"><img src="${esc(f.thumb)}" alt="${esc(f.titel || "Foto")}" loading="lazy"></a></li>`).join("")}</ul>`;
+  // Boeken en artikelen uit de bibliotheek van de RCE; een lange lijst klapt in.
+  function lezen(lijst, kop) {
+    if (!lijst || !lijst.length) return "";
+    const rijen = `<ul class="rijen">${lijst.map(b => `<li><span><a href="${esc(b.url)}">${esc(b.titel)}</a></span><span class="bij">${esc([b.auteur, b.jaar].filter(Boolean).join(", "))}</span></li>`).join("")}</ul>
+      <p class="klein">Uit de bibliotheek van de Rijksdienst voor het Cultureel Erfgoed.</p>`;
+    return lijst.length > 3 ? `<details class="lezen"><summary>${kop}: ${lijst.length} titels</summary>${rijen}</details>` : `<h4>${kop}</h4>${rijen}`;
+  }
+
   /* ---------- Logboek: schip met een reis ---------- */
   function logboekSchip(s) {
     const stad = KAMERSTAD[s.kamer] || s.kamer;
@@ -626,8 +643,12 @@
       <ol class="stations">
         <li><h3>Aan de wal</h3>
           ${s.kamer ? `<p>Uitgerust door de kamer ${esc(s.kamer)} van de VOC${stad !== s.kamer ? `, in ${esc(stad)}` : ""}.</p>` : `<p>De bronnen noemen geen kamer.</p>`}
-          ${rm.map(m => `<div class="monument">${m.beeld ? `<img src="${esc(m.beeld)}" alt="" loading="lazy">` : "<span></span>"}<div><strong>${esc(m.naam)}</strong>${esc(m.adres)}. <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/${m.nr}">Rijksmonument ${m.nr}</a></div></div>`).join("")}
+          ${rm.map(m => `<div class="monument">${m.beeld ? `<img src="${esc(m.beeld)}" alt="" loading="lazy">` : "<span></span>"}<div><strong>${esc(m.naam)}</strong>${esc(m.adres)}. <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/${m.nr}">Rijksmonument ${m.nr}</a></div></div>
+            ${m.fotos.length ? `${beeldrij(m.fotos)}<p class="klein">${m.fotos.length} van ${getal(m.aantal_fotos)} foto's uit de Beeldbank van de RCE, CC BY-SA.</p>` : ""}
+            ${lezen(m.literatuur, "Lezen over dit gebouw")}`).join("")}
           ${s.kamer && !rm.length ? (D.kamers[s.kamer] ? `<p>${esc(D.kamers[s.kamer].tekst)}</p><p class="klein">Volgens <a href="${esc(D.kamers[s.kamer].url)}">${esc(D.kamers[s.kamer].bron)}</a>.</p>` : `<p class="klein">Voor deze kamer is nog geen rijksmonument gevonden.</p>`) : ""}
+          ${D.verdwenen[s.kamer] && D.verdwenen[s.kamer].fotos.length ? `<h4>Het Oost-Indisch Huis in ${esc(stad)} op oude foto's</h4>${beeldrij(D.verdwenen[s.kamer].fotos)}
+            <p class="klein">${D.verdwenen[s.kamer].fotos.map(f => (f.datum || "").slice(0, 4)).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", ")}. Uit de Beeldbank van de RCE, CC BY-SA.</p>` : ""}
         </li>
         <li><h3>Onderweg${s.reizen.length > 1 ? `, ${s.reizen.length} reizen tussen Nederland en Azië` : ""}</h3>${onderweg}${boeken}${streek}</li>
         ${aanBoord}
@@ -635,7 +656,12 @@
           ${s.verlies ? `<blockquote lang="en">${esc(s.verlies)}</blockquote><p class="klein">Uit Dutch-Asiatic Shipping.</p>` : ""}
           ${s.tekst ? `<p>${esc(s.tekst)}</p>` : ""}
           <p><a href="https://mass.cultureelerfgoed.nl/${esc(s.id)}">Lees het hele verhaal op MaSS</a>${s.auteur ? `<span class="klein"> door ${esc(s.auteur)}</span>` : ""}</p>
+          ${s.kaarten.length ? `<h4>Op een kaart uit die tijd</h4>${s.kaarten.slice(0, 1).map(k => `<figure class="kaartblad"><a href="${esc(k.pagina)}"><img src="${esc(k.thumb)}" alt="${esc(k.titel)}" loading="lazy"></a>
+            <figcaption>${esc(k.titel)} Nationaal Archief, verzameling Leupe, inventarisnummer ${esc(k.nr)}, publiek domein.${s.kaarten.length > 1 ? ` Er is nog een exemplaar: <a href="${esc(s.kaarten[1].pagina)}">nummer ${esc(s.kaarten[1].nr)}</a>.` : ""}</figcaption></figure>`).join("")}` : ""}
+          ${s.museum ? `<h4>In het Rijksmuseum: ${esc(s.museum.toelichting)}</h4>${beeldrij(s.museum.objecten)}
+            <p class="klein">${s.museum.objecten.length < s.museum.aantal ? `${s.museum.objecten.length} van ${getal(s.museum.aantal)} objecten waarvan de titel dit schip noemt` : s.museum.objecten.length === 1 ? "Eén object" : `${s.museum.objecten.length} objecten`}. Beeld: Rijksmuseum, publiek domein.</p>` : ""}
           ${s.onderzoek.length ? `<h4>Wat er aan boord was</h4>${onderzoekBlok(s.onderzoek)}` : ""}
+          ${lezen(s.literatuur, "Lezen over dit schip")}
         </li>
         <li><h3>In de brieven</h3>${brieven}</li>
         <li><h3>In de bronnen</h3>
@@ -668,6 +694,7 @@
     stations.push(`<li><h3>${w.rijksmonument ? "Beschermd en vastgelegd" : "Vastgelegd"}</h3>
       ${w.rijksmonument ? `<div class="monument"><span></span><div><strong>${esc(w.rijksmonument.naam || "Archeologisch rijksmonument")}</strong>${esc(w.rijksmonument.tekst)} ${w.rijksmonument.terrein ? "Dit wrak ligt in een terrein dat archeologisch rijksmonument is." : "Dit wrak is een archeologisch rijksmonument, het enige in de Noordzee."} <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/${esc(w.rijksmonument.nr)}">Rijksmonument ${esc(w.rijksmonument.nr)}</a> · <a href="https://kennis.cultureelerfgoed.nl/index.php/Monumenten/${esc(w.rijksmonument.nr)}">kennisbank</a></div></div>` : ""}
       ${w.cho.length ? choBlok(w.cho) + `<p class="klein">Registratie in de archeologische gegevens van de RCE, gekoppeld op de kavelcode.</p>` : ""}
+      ${lezen(w.literatuur, "Lezen over dit wrak")}
       <ul class="bronnen"><li><a href="https://mass.cultureelerfgoed.nl/id/${esc(w.id)}">Het wrak in MaSS</a></li>
       ${w.voc ? `<li><button type="button" class="knop" data-schip="${esc(w.id)}">Bekijk de reis van dit schip</button></li>` : ""}</ul>
       <p class="klein">Beeld en onderzoek zijn automatisch aan dit wrak gekoppeld. Nog niet met de hand nagekeken.</p></li>`);
