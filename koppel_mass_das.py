@@ -38,6 +38,7 @@ def norm(naam):
     s = "".join(c for c in s if not unicodedata.combining(c)).lower()
     s = s.replace("ij", "y").replace("ck", "k").replace("ae", "aa")
     s = re.sub(r"[^a-z0-9]+", " ", s)
+    s = re.sub(r"(?<=n)t\b", "d", s)               # 'Vliegent Hart' is 'Vliegend Hart'
     woorden = [w for w in s.split() if w not in LIDWOORDEN]
     return " ".join(woorden)
 

@@ -39,16 +39,41 @@ def telt_mee(r, ook=()):
     return r.get("zekerheid", "hoog") in ("hoog", *ook)
 
 
-def rijksmonumenten():
+def rijksmonumenten(lit=None):
     uit = defaultdict(list)
+    fotos = verrijking("beeldbank.json").get("monumenten", {})
     for r in lees_als_bestaat(os.path.join(HIER, "model", "rijksmonumenten_voc.csv"), delimiter=";"):
         if (r.get("beoordeling") or "").strip().lower() == "nee":
             continue
         uit[r["kamer"]].append({"nr": r["rijksmonumentnummer"], "naam": r["naam"],
                                 "adres": ", ".join(x for x in (r["adres"], r["plaats"]) if x),
                                 "lon": float(r["lon"]) if r["lon"] else None, "lat": float(r["lat"]) if r["lat"] else None,
-                                "beeld": r["afbeelding"]})
+                                "beeld": r["afbeelding"],
+                                "fotos": fotos.get(r["rijksmonumentnummer"], {}).get("fotos", []),
+                                "aantal_fotos": fotos.get(r["rijksmonumentnummer"], {}).get("aantal", 0),
+                                "literatuur": (lit or {}).get(("monument", r["rijksmonumentnummer"]), [])})
     return dict(uit)
+
+
+def verrijking(naam):
+    """Een bestand van fetch_verrijking.py, of leeg als het er niet is."""
+    pad = os.path.join(HIER, "data", "verrijking", naam)
+    if not os.path.exists(pad):
+        return {}
+    with open(pad, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def literatuur():
+    """Boeken en artikelen per monument, wrak of schip (model/literatuur.csv), alleen wat meetelt."""
+    uit = defaultdict(list)
+    for r in lees_als_bestaat(os.path.join(HIER, "model", "literatuur.csv"), delimiter=";"):
+        if telt_mee(r) and r["url"]:
+            uit[(r["doel"], r["doel_id"])].append({"titel": r["titel"], "auteur": r["auteur"], "jaar": r["jaar"],
+                                                   "url": r["url"], "soort": r["soort"]})
+    for lijst in uit.values():
+        lijst.sort(key=lambda x: (x["jaar"] or "9999", x["titel"]))
+    return uit
 
 
 def kamers_toelichting():
@@ -350,6 +375,9 @@ def main():
         dreizen[r["shipID"]].append(r)
 
     koloniaal = laad_koloniaal()
+    lit = literatuur()
+    museum = verrijking("rijksmuseum.json")
+    kaarten = verrijking("leupe.json")
     onderzoek, cho = onderzoek_en_cho()
     lading, lading_mogelijk = lading_bgb()
     schepen, met_route = [], 0
@@ -428,6 +456,7 @@ def main():
             "streken": streken_bij([(t["naar"]["lat"], t["naar"]["lon"]) for t in trajecten
                                     if t["naar"] and t["naar"]["lat"] is not None] + ([wrak] if wrak else []), koloniaal),
             "onderzoek": onderzoek.get(mid, []), "cho": cho.get(mid, []),
+            "museum": museum.get(mid), "kaarten": kaarten.get(mid, []), "literatuur": lit.get(("schip", mid), []),
         })
 
     # Overige MaSS-wrakken uit dezelfde tijd, als achtergrond op de kaart.
@@ -495,12 +524,13 @@ def main():
             "beeld": "https://mass.cultureelerfgoed.nl" + eigen.group(1) if eigen else "",
             "aanduiding": b["aanduiding"], "fotos": fotos[::stap][:8], "aantal_fotos": len(fotos),
             "tekeningen": b["tekeningen"], "onderzoek": onderzoek.get(mid, []), "cho": cho.get(mid, []),
-            "rijksmonument": monument.get(mid),
+            "rijksmonument": monument.get(mid), "literatuur": lit.get(("wrak", mid), []),
             "voc": mid in {s["id"] for s in schepen},
         })
     wrakken.sort(key=lambda w: (w["jaar"] or 0, w["naam"]))
 
-    uit = {"schepen": schepen, "overig": overig, "wrakken": wrakken, "rijksmonumenten": rijksmonumenten(),
+    uit = {"schepen": schepen, "overig": overig, "wrakken": wrakken, "rijksmonumenten": rijksmonumenten(lit),
+           "verdwenen": verrijking("beeldbank.json").get("verdwenen", {}),
            "kamers": kamers_toelichting(),
            "koloniaal": {k: {"aantal": len(v["objecten"]),
                              "objecten": list({o["beeld"] or o["uri"]: o for o in sorted(v["objecten"], key=lambda o: not o["beeld"])}.values())[:4]}
