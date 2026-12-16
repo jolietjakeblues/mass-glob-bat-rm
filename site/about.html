@@ -184,6 +184,13 @@
   <p>Ontwerp en koppelingen: 2026. De scripts en de koppeltabellen staan op <a href="https://github.com/jolietjakeblues/vergaan-onderweg">GitHub</a>. Dit is een ontwerp, geen officiële site van de Rijksdienst voor het Cultureel Erfgoed of van een van de andere bronhouders.</p>
 </main>
 
+<script>
+  // Een link naar een andere site opent in een nieuw tabblad; links binnen de site blijven in dit tabblad.
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (a && /^https?:$/.test(a.protocol) && a.host !== location.host) { a.target = "_blank"; a.rel = "noopener"; }
+  }, true);
+</script>
 <script src="stand.js"></script>
 <script>
   // De aantallen komen uit dezelfde gegevens als de kaart, zodat ze niet uit de pas lopen.
