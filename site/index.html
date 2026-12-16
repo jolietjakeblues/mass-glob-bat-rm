@@ -677,6 +677,23 @@
         <p class="klein">De tellingen geven steeds de vijf grootste groepen. De namen staan zoals in het soldijboek, in de volgorde van het boek. Uit de VOC Opvarenden (soldijboeken), via Dutch Ships and Sailors (CC0), gekoppeld op DAS-reis ${esc(o.reis)}. Niet iedereen was nog aan boord toen het schip verging: wie in Azië bleef of eerder stierf, staat hier ook. “Schip vergaan” zegt hoe het soldijboek is afgesloten, niet of iemand de ramp overleefde. <a href="https://semanticweb.cs.vu.nl/dss/browse/list_resource?r=${encodeURIComponent("http://purl.org/collections/nl/dss/das/voyage-" + o.reis.replace(".", "_"))}">Bekijk de reis bij Dutch Ships and Sailors</a></p></li>`;
     }
 
+    // Begravenen in Nagasaki: de lijst van Leon Bok, gekoppeld op scheepsnaam en jaar (koppel_nagasaki.py).
+    let begraven = "";
+    const ng = s.nagasaki || [];
+    if (ng.length) {
+      const opsom = a => a.length > 1 ? a.slice(0, -1).join(", ") + " en " + a[a.length - 1] : a[0];
+      const jaren = [...new Set(ng.map(m => m.jaar))].sort();
+      const voluit = n => { const d = n.split(","); return d.length === 2 ? d[1].trim() + " " + d[0].trim() : n; };
+      const dag = [], los = [];
+      for (const x of new Set(ng.map(m => m.bron).filter(Boolean))) { const m = x.match(/^Diar(?:y|ies)[ \/]+(.+)$/); (m ? dag : los).push(m ? m[1] : x); }
+      const bronnen = [dag.length ? `de dagregisters van Dejima (${dag.join(", ")})` : "", ...los].filter(Boolean);
+      const opZee = ng.filter(m => m.op_zee).length, metBoek = ng.some(m => m.dss);
+      begraven = `<li><h3>Begraven in Nagasaki, ${ng.length === 1 ? "één opvarende" : `${ng.length} opvarenden`}</h3>
+        <p>In ${opsom(jaren)} ${ng.length === 1 ? "stierf één opvarende" : `stierven ${ng.length} opvarenden`} van dit schip in Japan, waar de VOC handel dreef vanaf het eiland Dejima. ${opZee === ng.length ? "De lijst noemt een graf op zee." : `De lijst van de Hollandsche begraafplaats in Nagasaki noemt ${ng.length === 1 ? "hem" : "hen"}${opZee ? `; ${opZee === 1 ? "één van hen kreeg" : `${opZee} van hen kregen`} een graf op zee` : ""}.`}</p>
+        <ul class="rijen mensen">${ng.map(m => `<li><span>${m.dss ? `<a href="${mensLink([m.dss])}">${esc(voluit(m.naam))}</a>` : esc(m.naam ? voluit(m.naam) : "Naam onbekend")}</span><span>${esc([m.functie, m.herkomst].filter(Boolean).join(", "))}</span><span>${esc([(m.maand ? MAANDEN[m.maand - 1] + " " : "") + m.jaar, m.oorzaak.toLowerCase(), m.op_zee ? "graf op zee" : ""].filter(Boolean).join(", "))}</span></li>`).join("")}</ul>
+        <p class="klein">Uit de Lijst begravenen Hollandsche begraafplaats Nagasaki, ter beschikking gesteld door Leon Bok (<a href="https://www.dodenakkers.nl/">Dodenakkers</a>)${bronnen.length ? `. De lijst steunt hier op ${opsom(bronnen)}` : ""}. Gekoppeld op scheepsnaam en jaar: in ${jaren.length === 1 ? "dat jaar" : "die jaren"} voer er één VOC-schip met deze naam.${metBoek ? " Een naam met een link staat met hetzelfde sterfjaar in het soldijboek van dit schip; die opent bij Dutch Ships and Sailors." : ""}</p></li>`;
+    }
+
     let brieven;
     const b = s.brieven;
     if (!b) brieven = `<p class="klein">Voor dit schip zijn de documenten nog niet opgezocht.</p>`;
@@ -706,6 +723,7 @@
         </li>
         <li><h3>Onderweg${s.reizen.length > 1 ? `, ${s.reizen.length} reizen tussen Nederland en Azië` : ""}</h3>${onderweg}${uitreis}${routeUitleg}${boeken}${streek}</li>
         ${aanBoord}
+        ${begraven}
         <li class="vergaan"><h3>Vergaan</h3>
           ${s.verlies ? `<blockquote lang="en">${esc(s.verlies)}</blockquote><p class="klein">Uit Dutch-Asiatic Shipping.${s.oorzaak ? ` Volgens deze zin: <strong>${esc(s.oorzaak)}</strong>.` : ""}</p>` : ""}
           ${s.samen.length ? `<p>In dezelfde week ${s.samen.length === 1 ? "verging" : "vergingen"} hier nog ${s.samen.length} schepen: ${s.samen.map(b => `<a href="#${esc(b.id)}" data-kies="${esc(b.id)}">${esc(b.naam)}</a>`).join(", ")}.</p>

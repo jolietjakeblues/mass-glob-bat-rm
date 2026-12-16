@@ -50,6 +50,7 @@ is een internetverbinding nodig.
 | [Dutch-Asiatic Shipping, deel I](https://resources.huygens.knaw.nl/retroapp/service_das/GS165/html/das_gs165_062.html) (Bruijn, Gaastra en Schöffer 1987) | Uitvaartvloten, het wagenspoor en de Brouwerroute | geciteerd |
 | [Boekhouder-Generaal Batavia](https://bgb.huygens.knaw.nl/), Huygens Instituut | Lading per reis in de achttiende eeuw | niet vermeld |
 | [Dutch Ships and Sailors](https://semanticweb.cs.vu.nl/dss/home), VU Amsterdam (VOC Opvarenden, Nationaal Archief) | Opvarenden van de laatste uitreis, vanaf ongeveer 1700, met naam | CC0, [bij DANS](https://doi.org/10.17026/DANS-Z57-KFKQ) |
+| Lijst begravenen Hollandsche begraafplaats Nagasaki, ter beschikking gesteld door Leon Bok ([Dodenakkers](https://www.dodenakkers.nl/)) | Opvarenden die in Japan stierven, bij het schip waarop ze voeren | met toestemming, met bronvermelding |
 | [Museum Batavialand](https://www.batavialand.nl/), via Collectie Nederland | Opgravingsfoto's van de maritieme rijkscollectie | CC BY-SA 3.0 |
 | [BoneInfo](https://linkeddata.cultureelerfgoed.nl/archeozoologie/boneinfo) en [RADAR](https://linkeddata.cultureelerfgoed.nl/archeobotanie/radar) | Onderzoek aan dierlijke en plantaardige resten uit wrakken | zie de datasets |
 | [Cultuurhistorische objecten](https://linkeddata.cultureelerfgoed.nl/rce/cho), RCE | Rijksmonumenten, en vondstlocaties, terreinen en complexen uit Archis | zie de dataset |
@@ -86,7 +87,8 @@ Nodig: Python 3 met `xlrd` (voor de Excel-export van de Boekhouder-Generaal).
 | 9 | `koppel_wrakken.py` | `model/wrakken_onderzoek.csv` en `model/wrakken_cho.csv` |
 | 10 | `koppel_wrakmonumenten.py` | `model/wrakken_rijksmonument.csv` |
 | 11 | `fetch_verrijking.py` | `data/verrijking/` en `model/literatuur.csv`: foto's, museum, literatuur, kaart |
-| 12 | `build_site_data.py` | de definitieve `site/data.js`, `site/opvarenden.js` en `site/stand.js` |
+| 12 | `koppel_nagasaki.py` | `model/nagasaki_begravenen.csv`: begravenen in Nagasaki per schip (vraagt om `openpyxl` en de lijst in `data/opvarenden/`) |
+| 13 | `build_site_data.py` | de definitieve `site/data.js`, `site/opvarenden.js` en `site/stand.js` |
 
 ## Wat er naast de pagina's staat
 
@@ -138,6 +140,12 @@ Drie tabellen zijn geen koppeling maar een lijst die je kunt aanpassen: `model/o
 - De namen van de opvarenden (45.688 op 179 schepen) staan in `site/opvarenden.js`. Dat bestand
   laadt pas als iemand een namenlijst opent of op een naam zoekt. De spelling is die van het
   soldijboek; varianten zijn niet gelijkgetrokken.
+- De begravenen in Nagasaki (96 op 35 schepen) zijn gekoppeld op scheepsnaam en jaar: alleen als
+  er in dat jaar één VOC-schip met die naam voer en dat schip later verging. De lijst zelf telt
+  790 begravenen; wie op een schip voer dat niet verging, staat niet op de site. Elf namen
+  staan met hetzelfde sterfjaar ook in het soldijboek van het schip (de uitreis voor het
+  overlijden; `koppel_nagasaki.py --haal` haalt die op); de maand verschilt soms. De meeste
+  anderen kwamen op een ander schip naar Azië en staan dus in een ander soldijboek.
 - De opvarenden zijn de mensen die aanmonsterden voor de laatste uitreis. Niet iedereen was
   nog aan boord toen het schip verging.
 - De objecten uit de Rijkscollectie zijn niet met deze schepen vervoerd; ze komen uit dezelfde streek.

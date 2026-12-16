@@ -115,6 +115,7 @@
     <li><strong>Aan de wal.</strong> De kamer van de VOC die het schip uitrustte, met de gebouwen van die kamer die nu rijksmonument zijn en foto's daarvan uit de Beeldbank van de RCE.</li>
     <li><strong>Onderweg.</strong> De reizen tussen Nederland en Azië, en voor de achttiende eeuw de lading zoals de Boekhouder-Generaal in Batavia die boekte. Bij <span id="n-lading">214</span> schepen is lading gevonden. Bij de laatste uitreis staat hoe lang ze duurde en in de tijd van welke vloot het schip vertrok; de stippellijn op de kaart schetst de voorgeschreven route.</li>
     <li><strong>Aan boord.</strong> Wie er aanmonsterde voor de laatste uitreis: rang, herkomst en hoe de dienst eindigde. Alleen als het schip binnen drie jaar na die uitreis verging. Bij <span id="n-opvarenden">179</span> schepen zijn de soldijboeken bewaard. De lijst met alle namen klapt uit, en in het zoekveld vind je ook een opvarende op naam. De namen staan zoals in het soldijboek.</li>
+    <li><strong>Begraven in Nagasaki.</strong> Opvarenden die in Japan stierven toen het schip daar lag, met functie, herkomst en maand van overlijden. Bij <span id="n-nagasaki">35</span> schepen. Alleen als er in dat jaar één VOC-schip met die naam voer.</li>
     <li><strong>Vergaan.</strong> De zin uit het scheepvaartregister en het verhaal van het wrak uit MaSS. Waar die zin een oorzaak noemt (storm, brand, de vijand, aan de grond gelopen) staat die erbij, net als andere schepen die in dezelfde week op dezelfde plek vergingen. De grijze banden in de grafiek zijn oorlogsjaren; dat een schip in zo'n jaar verging, zegt niet dat de oorlog de oorzaak was.</li>
     <li><strong>In de brieven.</strong> Documenten uit het VOC-archief die de scheepsnaam noemen in de jaren dat het schip voer. Bij <span id="n-brieven">474</span> schepen zijn die gevonden.</li>
     <li><strong>In het museum en op de kaart.</strong> Bij vijf schepen vondsten of prenten uit het Rijksmuseum, bij de Zeewijk een kaart uit 1727 uit het Nationaal Archief, en bij enkele schepen en wrakken boeken en artikelen uit de bibliotheek van de RCE. Alleen waar de titel het schip of het wrak zelf noemt.</li>
@@ -135,6 +136,7 @@
     <tr><td><a href="https://doi.org/10.34894/RJ7UEA">Dutch-Asiatic Shipping</a>, verrijkte set (Petram 2026)</td><td>Reizen, kamer, bouwjaar, de zin over het verlies</td><td>CC BY 4.0</td></tr>
     <tr><td><a href="https://bgb.huygens.knaw.nl/">Boekhouder-Generaal Batavia</a>, Huygens Instituut</td><td>Lading per reis</td><td>niet vermeld</td></tr>
     <tr><td><a href="https://semanticweb.cs.vu.nl/dss/home">Dutch Ships and Sailors</a>, VU Amsterdam; VOC Opvarenden, Nationaal Archief</td><td>Opvarenden van de laatste uitreis, met naam</td><td>CC0, <a href="https://doi.org/10.17026/DANS-Z57-KFKQ">bij DANS</a></td></tr>
+    <tr><td>Lijst begravenen Hollandsche begraafplaats Nagasaki, ter beschikking gesteld door Leon Bok (<a href="https://www.dodenakkers.nl/">Dodenakkers</a>)</td><td>Opvarenden die in Japan stierven</td><td>met toestemming</td></tr>
     <tr><td><a href="https://www.batavialand.nl/">Museum Batavialand</a>, via Collectie Nederland</td><td>Opgravingsfoto's</td><td>CC BY-SA 3.0</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/archeozoologie/boneinfo">BoneInfo</a> en <a href="https://linkeddata.cultureelerfgoed.nl/archeobotanie/radar">RADAR</a></td><td>Onderzoek aan dierlijke en plantaardige resten</td><td>zie de datasets</td></tr>
     <tr><td><a href="https://linkeddata.cultureelerfgoed.nl/rce/cho">Cultuurhistorische objecten</a>, RCE</td><td>Rijksmonumenten en de registratie in Archis</td><td>zie de dataset</td></tr>
@@ -169,6 +171,7 @@
   <p>Deze site bestaat dankzij het werk van anderen. Dank aan:</p>
   <ul>
     <li><strong>Victor de Boer</strong> (Vrije Universiteit Amsterdam) en de makers van <a href="https://doi.org/10.17026/DANS-ZVJ-DFJ7">Dutch Ships and Sailors</a>, voor de opvarenden als linked data en voor het meedenken over hergebruik. En aan Van Velzen en Gaastra, die de VOC Opvarenden uit de soldijboeken samenstelden.</li>
+    <li><strong>Leon Bok</strong> (<a href="https://www.dodenakkers.nl/">Dodenakkers</a>), voor de lijst van begravenen van de Hollandsche begraafplaats in Nagasaki.</li>
     <li><strong>Lodewijk Petram</strong> (Huygens Instituut), voor de <a href="https://doi.org/10.34894/RJ7UEA">verrijkte set van Dutch-Asiatic Shipping</a>, en Bruijn, Gaastra en Schöffer, van wie het register en de inleiding zijn waarop alles hier steunt.</li>
     <li>De teams van <strong>GLOBALISE</strong> en de <strong>Boekhouder-Generaal Batavia</strong> bij het Huygens Instituut.</li>
     <li>De <strong>Rijksdienst voor het Cultureel Erfgoed</strong>, voor MaSS, de Beeldbank, de bibliotheek en de linked data over monumenten, archeologie, dierlijke en plantaardige resten en objecten uit een koloniale context. En iedereen die wrakken in MaSS heeft beschreven.</li>
@@ -190,6 +193,7 @@
     const zet = (id, n) => { if (n != null) document.getElementById(id).textContent = Number(n).toLocaleString("nl-NL"); };
     zet("n-schepen", s.gekoppeld); zet("n-wrakken", s.wrakken); zet("n-lading", s.met_lading);
     zet("n-brieven", s.met_brieven); if (s.met_opvarenden) zet("n-opvarenden", s.met_opvarenden);
+    if (s.met_nagasaki) zet("n-nagasaki", s.met_nagasaki);
   })();
 </script>
 </body>

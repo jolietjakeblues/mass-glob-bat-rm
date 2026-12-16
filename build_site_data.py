@@ -236,6 +236,21 @@ def opvarenden(reizen, zinkjaar):
             "vergaan": sum(1 for m in mensen if m["einde"] == "Schip vergaan")}
 
 
+def nagasaki():
+    """Begravenen in Nagasaki per MaSS-wrak (koppel_nagasaki.py). Alleen zeker of goedgekeurd."""
+    uit = defaultdict(list)
+    for r in lees_als_bestaat(os.path.join(HIER, "model", "nagasaki_begravenen.csv"), delimiter=";"):
+        if not telt_mee(r):
+            continue
+        naam = r["naam"] if r["naam"].strip().lower() not in ("onbekend", "geen naam") else ""
+        uit[r["mass_uri"].rsplit("/", 1)[1]].append(
+            {"naam": naam, "functie": r["functie"], "herkomst": r["herkomst"], "oorzaak": r["overleden_aan"],
+             "jaar": int(r["jaar"]), "maand": int(r["maand"]) if r["maand"].isdigit() else 0,
+             "op_zee": r["tabblad"] == "Begraven op zee", "bron": r["bron"],
+             "dss": int(r["dss_opvarende"].rsplit("-", 1)[-1]) if r["dss_opvarende"] else 0, "dss_naam": r["dss_naam"]})
+    return dict(uit)
+
+
 def laad_koloniaal():
     pad = os.path.join(HIER, "data", "koloniaal.json")
     if not os.path.exists(pad):
@@ -461,6 +476,7 @@ def main():
     museum = verrijking("rijksmuseum.json")
     kaarten = verrijking("leupe.json")
     onderzoek, cho = onderzoek_en_cho()
+    begraven = nagasaki()
     lading, lading_mogelijk = lading_bgb()
     schepen, met_route = [], 0
     for k in kop:
@@ -538,6 +554,7 @@ def main():
             "trajecten": trajecten, "lijnen": lijnen,
             "brieven": brieven(sid), "opvarenden": opvarenden([{"nr": r["voyNumberDAS"], "heen": r["heenreis"] == "1",
                                                               "vertrek": r["voyDepartureEDTF"]} for r in rz], jaar(m.get("lastyear"))),
+            "nagasaki": begraven.get(mid, []),
             "lading": lading.get(sid, []), "lading_mogelijk": lading_mogelijk.get(sid, 0),
             "streken": streken_bij([(t["naar"]["lat"], t["naar"]["lon"]) for t in trajecten
                                     if t["naar"] and t["naar"]["lat"] is not None] + ([wrak] if wrak else []), koloniaal),
@@ -638,7 +655,9 @@ def main():
                      "brieven_opgehaald": sum(1 for s in schepen if s["brieven"]),
                      "met_lading": sum(1 for s in schepen if s["lading"]),
                      "met_opvarenden": sum(1 for s in schepen if s["opvarenden"]),
-                     "opvarenden": sum(len(v) for v in NAMEN.values())}}
+                     "opvarenden": sum(len(v) for v in NAMEN.values()),
+                     "met_nagasaki": sum(1 for s in schepen if s["nagasaki"]),
+                     "nagasaki": sum(len(s["nagasaki"]) for s in schepen)}}
     os.makedirs(os.path.join(HIER, "site"), exist_ok=True)
     with open(os.path.join(HIER, "site", "data.js"), "w", encoding="utf-8") as f:
         f.write("window.DATA = " + json.dumps(uit, ensure_ascii=False, separators=(",", ":")) + ";\n")
